@@ -1,6 +1,7 @@
 (function(){
 /* 糖果暗潮 - 配置 (原创素材, 玩法致敬 Night Tide 类夺糖模式) */
 window.NT = window.NT || {};
+window.NT.net = window.NT.net || {}; // 联机层 stub（net.js 未加载的页面用 .on 判断即可）
 
 NT.CFG = {
   WORLD: { w: 2600, h: 1700 },

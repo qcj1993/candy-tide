@@ -127,7 +127,9 @@ function renderShop() {
     n.onclick = () => {
       const id = n.dataset.item;
       if (id === '_close') { UI.toggleShop(false); return; }
-      NT.buy(p, id); renderShop();
+      if (NT.net.on && !NT.net.isHost) NT.net.clientBuy(id);
+      else NT.buy(p, id);
+      renderShop();
     };
   });
 }
@@ -161,10 +163,19 @@ UI.gameOver = function () {
     + '<p style="opacity:.8;margin:2px 0 10px">你操控的英雄：' + G.player.name + ' · 击杀 ' + G.player.kills
     + ' · 个人提交 ' + G.player.deposited + ' 糖</p>'
     + '<table class="sc"><tr><th></th><th style="color:#7fd66b">天辉</th><th style="color:#e3604f">夜魇</th></tr>' + rows + '</table>'
-    + '<div class="btnrow"><button class="big" id="againBtn">再来一局</button><button class="ghost" id="menuBtn">返回选人</button></div>';
+    + '<div class="btnrow">' + (NT.net.on ? (NT.net.isHost ? '<button class="big" id="againBtn">再来一局</button>' : '<button class="big" id="waitHostBtn" disabled>等待房主再来一局…</button>') : '<button class="big" id="againBtn">再来一局</button>') + '<button class="ghost" id="menuBtn">返回选人</button></div>';
   el.over.style.display = 'flex';
   const again = document.getElementById('againBtn'), back = document.getElementById('menuBtn');
-  if (again) again.onclick = () => { el.over.style.display = 'none'; NT.newGame(G.player.def.id, G.diff); };
+  if (again) again.onclick = () => {
+    el.over.style.display = 'none';
+    if (NT.net.on && NT.net.isHost) {
+      // 房主重开：重建局并把客人拉回来（客人收到 start 会重建骨架）
+      NT.net.hostStart(NT.net.hero ? NT.net.hero.def.id : NT.net.myPick, NT.net.peerPick, G.diff);
+      NT.net.peerLost = false;
+      return;
+    }
+    NT.newGame(G.player.def.id, G.diff);
+  };
   if (back) back.onclick = () => location.reload();
   NT.log(win ? '胜利！加权总积分 ' + t0.score + ' : ' + t1.score : '惜败 ' + t0.score + ' : ' + t1.score, win ? '#a8f0a0' : '#ff9a8f');
 };
@@ -172,6 +183,29 @@ UI.gameOver = function () {
 UI.pause = function (on) {
   G.paused = !!on;
   if (el.pauseMenu) el.pauseMenu.style.display = on ? 'flex' : 'none';
+};
+
+/* ---------- 联机状态 ---------- */
+UI.netStatus = function () {
+  const NET = NT.net;
+  if (!NET.on) { if (NET.onLobbyChange) NET.onLobbyChange(); return; }
+  UI.netChip();
+};
+UI.netChip = function () {
+  const NET = NT.net, c = document.getElementById('netChip');
+  if (!c) return;
+  if (!NET.on) { c.style.display = 'none'; return; }
+  c.style.display = '';
+  const lost = NET.peerLost || NET.hostLost;
+  c.innerHTML = (NET.isHost ? '房主' : '客人') + ' · '
+    + (lost ? '<span style="color:#ff8a8a">失联</span>' : '<span style="color:#8fd3ff">' + (NET.ping != null ? NET.ping + 'ms' : '连接中') + '</span>');
+};
+UI.netRoundBanner = function (round, a, b) {
+  if (!el.banner) return;
+  el.banner.style.display = 'block';
+  el.banner.innerHTML = '<div class="bt">第 ' + round + ' 轮结束</div><div class="bs">'
+    + '<span style="color:#7fd66b">天辉 ' + a + '</span> · <span style="color:#e3604f">夜魇 ' + b + '</span></div>';
+  setTimeout(() => { el.banner.style.display = 'none'; }, 4200);
 };
 
 })();

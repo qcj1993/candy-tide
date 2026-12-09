@@ -164,6 +164,8 @@ G.kill = function (u, src) {
 /* ================= 主循环 ================= */
 NT.update = function (dt) {
   if (G.state !== 'play') return;
+  const NET = NT.net;
+  if (NET.on && NET.isHost) NET.hostPre(dt); // 驱动队友英雄 + 发快照
   G.time += dt;
   G.shake = Math.max(0, G.shake - dt * 40);
 
@@ -311,6 +313,7 @@ function finish() {
       + t.roundWin.filter(Boolean).length * 120 + t.wellsKilled * 30 - t.vatsLost * 60;
   }
   G.state = 'over';
+  if (NT.net.on && NT.net.isHost) NT.net.sendOver();
   NT.ui && NT.ui.gameOver();
 }
 NT.finish = finish;

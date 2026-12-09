@@ -126,7 +126,7 @@ IN.bind = function (canvas) {
     if (k === 'g') act('hand');
     if (k === 't') act('tp');
     if (k === 'b') act('buyback');
-    if (k === '1') NT.useItem(G.player, 'blink');
+    if (k === '1') act('blink');
   });
   addEventListener('keyup', e => { IN.keys[e.key.toLowerCase()] = 0; });
 
@@ -153,6 +153,7 @@ IN.bind = function (canvas) {
   function release(key) { const el = btns[key]; if (el) el.classList.remove('on'); }
 
   function cast(k) {
+    if (NT.net.on && !NT.net.isHost) { NT.net.clientCast(k); return; }
     const p = G.player; if (!p || p.dead) return;
     const tgt = nearestTarget(p);
     const def = p.def[k];
@@ -164,6 +165,7 @@ IN.bind = function (canvas) {
     NT.castSkill(p, k, tx, ty);
   }
   function act(key) {
+    if (NT.net.on && !NT.net.isHost) { NT.net.clientAct(key); return; }
     const p = G.player; if (!p || p.dead) return;
     if (key === 'dep') {
       const n = NT.deposit(p);

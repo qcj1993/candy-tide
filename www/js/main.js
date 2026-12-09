@@ -10,9 +10,16 @@ function loop(ts) {
   let dt = (ts - last) / 1000; last = ts;
   if (dt > 0.05) dt = 0.05;
   if (G.state === 'play' && !G.paused) {
-    NT.input.tick(dt);
-    NT.input.update(dt);
-    NT.update(dt);
+    if (NT.net.on && !NT.net.isHost) {
+      // 客人：本地预测 + 插值，不做模拟
+      NT.input.tick(dt);
+      NT.input.update(dt);
+      NT.net.clientTick(dt);
+    } else {
+      NT.input.tick(dt);
+      NT.input.update(dt);
+      NT.update(dt);
+    }
   }
   NT.render.draw();
 }
@@ -56,11 +63,95 @@ function avColor(id) {
   return { gale: '#3f7f5c', shade: '#4a3f7a', ember: '#8a4a2a', bulwark: '#3f5f7a', mist: '#2f7a72' }[id] || '#555';
 }
 
+/* ---------- 联机大厅 ---------- */
+function wireLobby() {
+  const $ = id => document.getElementById(id);
+  const NET = NT.net;
+  if (!$('netBtn') || !NET.connect) return;
+  $('netAddr').value = NET.addr();
+
+  // 大厅里选的英雄就是联机用的英雄（复用选人页的 sel）
+  function currentSel() {
+    const n = document.querySelector('#heroList .hero.sel');
+    return n ? n.dataset.id : 'gale';
+  }
+  function pickInfo() {
+    const h = NT.HEROES.find(x => x.id === currentSel());
+    $('netPickInfo').innerHTML = '本局使用英雄：<b style="color:#ffd76b">' + (h ? h.name : '—') + '</b>（回选人页可更换）'
+      + (NET.peerPick ? ' · 队友：<b style="color:#8fd3ff">' + (NT.HEROES.find(x => x.id === NET.peerPick) || {}).name + '</b>' : ' · 队友未选');
+  }
+
+  $('netBtn').onclick = () => {
+    $('heroPick').style.display = 'none';
+    $('netLobby').style.display = '';
+    NET.myPick = currentSel();
+    pickInfo();
+    if (NET.ws) { try { NET.ws.close(); } catch (e) { } NET.ws = null; NET.joined = false; }
+    renderLobbyState();
+  };
+  $('netBackBtn').onclick = () => {
+    if (NET.ws) { try { NET.ws.close(); } catch (e) { } }
+    location.reload();
+  };
+  $('netJoinBtn').onclick = () => {
+    $('netStatus').textContent = '连接中…';
+    NET.myPick = currentSel();
+    NET.connect($('netAddr').value, $('netCode').value, (err, info) => {
+      if (err) { $('netStatus').innerHTML = '<span style="color:#ff8a8a">' + err + '</span>'; return; }
+      $('netStatus').innerHTML = '已连接 · 房间 <b>' + info.code + '</b> · 你是' + (info.slot === 0 ? '房主' : '客人');
+      $('netJoinBtn').style.display = 'none';
+      $('netWait').style.display = '';
+      NET.send({ t: 'pick', hero: NET.myPick });
+      renderLobbyState();
+    });
+  };
+  $('netStartBtn').onclick = () => {
+    const diffEl = document.querySelector('#netDiff .d.sel');
+    NET.hostStart(NET.myPick, NET.peerPick, diffEl ? +diffEl.dataset.v : 1);
+    enterPlay();
+  };
+  document.querySelectorAll('#netDiff .d').forEach(d => {
+    d.onclick = () => document.querySelectorAll('#netDiff .d').forEach(x => x.classList.toggle('sel', x === d));
+  });
+  if ($('netQuitBtn')) $('netQuitBtn').onclick = () => location.reload();
+
+  function renderLobbyState() {
+    const waitMsg = $('netWaitMsg');
+    if (!NET.joined) return;
+    pickInfo();
+    const isHost = NET.slot === 0;
+    document.querySelectorAll('#netDiff .d').forEach(d => d.style.pointerEvents = isHost ? '' : 'none');
+    if (!NET.peerJoined) {
+      waitMsg.innerHTML = isHost ? '等待队友加入房间 <b>' + NET.code + '</b>…（把房间号告诉对方）' : '等待房主开局…';
+      $('netStartBtn').style.display = 'none';
+    } else {
+      waitMsg.innerHTML = '两人已到齐 ✔';
+      $('netStartBtn').style.display = isHost ? '' : 'none';
+      if (!isHost) waitMsg.innerHTML += ' 等待房主点「开始联机对局」';
+    }
+  }
+  NET.onLobbyChange = renderLobbyState;
+
+  // 客人收到 start：本地搭骨架并进场
+  const origBuild = NET.buildLocal.bind(NET);
+  NET.buildLocal = m => { origBuild(m); enterPlay(); };
+}
+
+function enterPlay() {
+  const $ = id => document.getElementById(id);
+  $('heroPick').style.display = 'none';
+  const nl = $('netLobby'); if (nl) nl.style.display = 'none';
+  const ov = $('over'); if (ov) ov.style.display = 'none';
+  $('hud').style.display = '';
+  NT.ui && NT.ui.netChip();
+}
+
 addEventListener('DOMContentLoaded', () => {
   NT.ui.init();
   NT.render.init(document.getElementById('game'));
   NT.input.bind(document.getElementById('game'));
   buildHeroCards();
+  wireLobby();
   document.getElementById('pauseBtn').onclick = () => NT.ui.pause(true);
   document.getElementById('resumeBtn').onclick = () => NT.ui.pause(false);
   document.getElementById('quitBtn').onclick = () => location.reload();

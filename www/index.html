@@ -32,7 +32,33 @@
     <div class="d sel" data-v="1">普通</div>
     <div class="d" data-v="2">困难</div>
   </div>
-  <button id="startBtn" class="big">开始对局</button>
+  <div class="btnrow2">
+    <button id="startBtn" class="big">单机对局</button>
+    <button id="netBtn" class="big ghostbtn">联网组队</button>
+  </div>
+</div>
+
+<!-- 联机大厅 -->
+<div id="netLobby" class="screen" style="display:none">
+  <h1 style="font-size:26px">联网组队</h1>
+  <p class="sub">服务器（room-server.js）跑在电脑 / NAS 上，这里填它的 地址:端口。<br>两台设备填同一个地址 + 同一个房间号即可，先进入的是房主，房主选难度开局。<br>有 DDNS 域名就能不在同一个网络下玩。</p>
+  <div class="netForm">
+    <label>服务器地址<input id="netAddr" placeholder="nas.example.com:8573 或 192.168.1.5:8573" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>房间号<input id="netCode" placeholder="3-6 位字母数字" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6"></label>
+  </div>
+  <div id="netPickInfo" class="netpick"></div>
+  <button id="netJoinBtn" class="big">进入房间</button>
+  <div id="netStatus" class="netst"></div>
+  <div id="netWait" style="display:none">
+    <div id="netDiff" class="diff">
+      <div class="d" data-v="0">简单</div>
+      <div class="d sel" data-v="1">普通</div>
+      <div class="d" data-v="2">困难</div>
+    </div>
+    <button id="netStartBtn" class="big" style="display:none">开始联机对局</button>
+    <div id="netWaitMsg" class="netst"></div>
+  </div>
+  <button id="netBackBtn" class="ghost">返回选人</button>
 </div>
 
 <!-- HUD -->
@@ -42,6 +68,7 @@
     <div id="score"><b>0</b><span>糖果</span><b>0</b></div>
     <div id="timer">1:45</div>
     <div id="pips"><i id="r1" class="rp"></i><i id="r2" class="rp"></i><i id="r3" class="rp"></i></div>
+  <div id="netChip" style="display:none"></div>
   </div>
   <div id="miniSlot"></div>
   <div id="log"></div>
@@ -88,6 +115,14 @@
       <button class="ghost" id="quitBtn">放弃本局</button>
     </div>
   </div>
+
+  <div id="netLost" style="display:none">
+    <div class="pmBox">
+      <h2>与房主失联</h2>
+      <p style="opacity:.75;margin:6px 0 14px;text-align:center">房主的设备掉线了。<br>对方恢复网络即可继续，或退出重开。</p>
+      <button class="ghost" id="netQuitBtn">退出本局</button>
+    </div>
+  </div>
 </div>
 
 <div id="over" class="screen" style="display:none"><div id="overBox"></div></div>
@@ -114,6 +149,7 @@ window.addEventListener('unhandledrejection', function (e) {
 <script src="js/util.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/game.js"></script>
+<script src="js/net.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/render.js"></script>

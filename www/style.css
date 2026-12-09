@@ -149,3 +149,24 @@ table.sc td:first-child { text-align: left; opacity: .8; }
   .skill { width: 54px; height: 54px; }
   .pad { bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- 联机 ---------- */
+.btnrow2 { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.ghostbtn { background: linear-gradient(#3d6f8e, #274b63); color: #dff2ff; box-shadow: 0 5px 0 #16303f, 0 10px 22px rgba(0,0,0,.45); }
+.ghostbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #16303f; }
+.netForm { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; margin: 10px 0; }
+.netForm label { font-size: 12px; opacity: .8; display: flex; flex-direction: column; gap: 4px; }
+.netForm input {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
+  color: #fff; font: 15px/1.4 monospace; padding: 10px 12px; outline: none; touch-action: auto; -webkit-user-select: text; user-select: text;
+}
+.netForm input:focus { border-color: #ffd76b; }
+.netpick { margin: 6px 0 2px; font-size: 13px; }
+.netst { margin: 8px 0; font-size: 13px; min-height: 20px; text-align: center; }
+#netWait { display: flex; flex-direction: column; align-items: center; }
+#netChip {
+  position: absolute; left: 10px; top: calc(10px + env(safe-area-inset-top));
+  font-size: 11px; padding: 3px 9px; border-radius: 10px;
+  background: rgba(6,12,8,.72); border: 1px solid rgba(255,255,255,.2); color: #cfe8d8;
+}
+#netLost { position: absolute; inset: 0; background: rgba(0,0,0,.66); display: flex; align-items: center; justify-content: center; z-index: 40; }
