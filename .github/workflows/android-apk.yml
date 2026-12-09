@@ -39,7 +39,9 @@ jobs:
             -dname "CN=CandyTide, OU=Game, O=CandyTide, L=City, S=State, C=CN"
 
       - name: 导入资源
-        run: ./godot --headless --path . --import || true
+        run: |
+          sed -i "s|keystore/release.keystore|$PWD/keystore/release.keystore|" export_presets.cfg
+          ./godot --headless --path . --import || true
 
       - name: 导出 APK
         run: |
