@@ -1,0 +1,53 @@
+name: 打包安卓 APK（Godot 原生）
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 下载 Godot 4.3
+        run: |
+          curl -sLo godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          chmod +x godot
+
+      - name: 下载导出模板
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          curl -sLo tpz.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q tpz.zip
+          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
+
+      - name: 生成签名库
+        run: |
+          mkdir -p keystore
+          keytool -genkeypair -keystore keystore/release.keystore -alias candytide \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass candy123 -keypass candy123 \
+            -dname "CN=CandyTide, OU=Game, O=CandyTide, L=City, S=State, C=CN"
+
+      - name: 导入资源
+        run: ./godot --headless --path . --import || true
+
+      - name: 导出 APK
+        run: |
+          mkdir -p build
+          ./godot --headless --path . --export-release "Android" build/CandyTide.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CandyTide-native-apk
+          path: build/CandyTide.apk
+          if-no-files-found: error

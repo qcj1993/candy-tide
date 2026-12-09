@@ -1,0 +1,34 @@
+; Engine configuration file.
+; Candy Tide (糖果暗潮) - Godot 4.3 native remake
+config_version=5
+
+[application]
+
+config/name="CandyTide"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[autoload]
+
+Config="*res://scripts/config.gd"
+Game="*res://scripts/game.gd"
+Skills="*res://scripts/skills.gd"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
