@@ -1,0 +1,10 @@
+node_modules/
+ios/App/build/
+ios/App/Pods/
+ios/App/DerivedData/
+*.ipa
+.DS_Store
+simtest.js
+htmlcheck.js
+dbg.js
+icon.js

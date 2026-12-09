@@ -1,0 +1,14 @@
+{
+  "appId": "com.workbuddy.candytide",
+  "appName": "糖果暗潮",
+  "webDir": "www",
+  "bundledWebResources": true,
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "backgroundColor": "#0d1410"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

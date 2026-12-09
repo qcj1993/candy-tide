@@ -1,0 +1,52 @@
+name: 打包 iOS ipa (TrollStore 可用)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖并生成 iOS 工程
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios || true
+          npx cap sync ios
+
+      - name: 编译 + Ad-hoc 签名 + 打包 ipa
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ENABLE_BITCODE=NO \
+            build | tail -30
+          APP=$(find build -name "App.app" -type d -path "*Release-iphoneos*" | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          # TrollStore 需要 ad-hoc 签名且不带任何 entitlements
+          codesign --force --sign - --timestamp=none "$APP"
+          codesign -dvvv "$APP" 2>&1 | head -12 || true
+          rm -rf Payload CandyTide.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/糖果暗潮.app
+          ditto -c -k --keepParent Payload CandyTide.ipa
+          ls -la CandyTide.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CandyTide-trollstore-ipa
+          path: ios/App/CandyTide.ipa
+          if-no-files-found: error

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1410">
+<title>糖果暗潮 Candy Tide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- 选人 -->
+<div id="heroPick" class="screen">
+  <h1>糖果暗潮</h1>
+  <p class="sub">玩法致敬 Dota2 夜魇暗潮 · 3 轮夺糖 · 肉山索要 · 加权积分<br>原创素材单机版 · 你打天辉，AI 打夜魇</p>
+  <div id="heroList" class="heroes"></div>
+  <div id="diff" class="diff">
+    <div class="d" data-v="0">简单</div>
+    <div class="d sel" data-v="1">普通</div>
+    <div class="d" data-v="2">困难</div>
+  </div>
+  <button id="startBtn" class="big">开始对局</button>
+  <div class="rules">
+    <b>怎么赢</b>
+    把地图上的糖果捡起来，送回己方<b>糖罐</b>。每轮 105 秒，罐里糖多的一方拿下该轮；三轮加权：<b>糖果×7 + 肉山击杀×300 + 轮胜×120 + 拆井×30 − 被拆罐×60</b>。<br>
+    <b>肉山</b>每轮第 45 秒出山，点名身上糖最多的英雄。走近按「交糖」喂饱它，否则它会一路追到杀死你，并诅咒你的队友。<br>
+    <b>带糖会掉血上限</b>（每颗 −5%），所以别囤，勤送罐。<br>
+    <b>操作</b> 左半屏拖动=移动 · 右下 QWER=技能（自动锁定最近目标）· 交糖/喂糖/传球/回城为功能键 · 回泉水可买东西。
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" style="display:none">
+  <div id="top">
+    <div id="round">第 1/3 轮</div>
+    <div id="score"><b>0</b><span>糖果</span><b>0</b></div>
+    <div id="timer">1:45</div>
+    <div id="pips"><i id="r1" class="rp"></i><i id="r2" class="rp"></i><i id="r3" class="rp"></i></div>
+  </div>
+  <div id="miniSlot"></div>
+  <div id="log"></div>
+  <div id="roshTip" style="display:none"></div>
+
+  <div id="joy" style="display:none"><div id="joyKnob"></div></div>
+
+  <div class="pad">
+    <button class="skill" data-act="q"><span class="nm">Q</span><span class="kb">Q</span></button>
+    <button class="skill" data-act="w"><span class="nm">W</span><span class="kb">W</span></button>
+    <button class="skill" data-act="e"><span class="nm">E</span><span class="kb">E</span></button>
+    <button class="skill" data-act="r"><span class="nm">R</span><span class="kb">R</span></button>
+  </div>
+  <div class="acts">
+    <button class="act dep" data-act="dep">交糖<b id="depN">0</b></button>
+    <button class="act" data-act="feed">喂糖</button>
+    <button class="act" data-act="hand">传球</button>
+    <button class="act" data-act="tp">回城</button>
+    <button class="act" data-act="shop">商店</button>
+  </div>
+
+  <div class="corner">
+    <button id="muteBtn">🔊</button>
+    <button id="pauseBtn">⏸</button>
+  </div>
+
+  <div id="respawn" style="display:none">
+    <div class="rc">你被击杀<div class="rt">5s</div>
+      <button class="bb" data-act="buyback">买活</button>
+    </div>
+  </div>
+
+  <div id="banner" style="display:none"></div>
+
+  <div id="shop" style="display:none">
+    <div class="shopHead">泉水商店 <span id="shopGold">0</span> 金</div>
+    <div id="shopList"></div>
+  </div>
+
+  <div id="pauseMenu" style="display:none">
+    <div class="pmBox">
+      <h2>暂停</h2>
+      <button class="big" id="resumeBtn">继续</button>
+      <button class="ghost" id="quitBtn">放弃本局</button>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="screen" style="display:none"><div id="overBox"></div></div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

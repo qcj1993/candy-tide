@@ -1,0 +1,70 @@
+(function(){
+window.NT = window.NT || {};
+const G = NT.G;
+
+let last = 0, started = false;
+
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!last) last = ts;
+  let dt = (ts - last) / 1000; last = ts;
+  if (dt > 0.05) dt = 0.05;
+  if (G.state === 'play' && !G.paused) {
+    NT.input.tick(dt);
+    NT.input.update(dt);
+    NT.update(dt);
+  }
+  NT.render.draw();
+}
+
+function buildHeroCards() {
+  const box = document.getElementById('heroList');
+  box.innerHTML = NT.HEROES.map(h =>
+    '<div class="hero" data-id="' + h.id + '">'
+    + '<div class="av" style="background:' + avColor(h.id) + '">' + h.name.slice(0, 1) + '</div>'
+    + '<div class="hn">' + h.name + '</div>'
+    + '<div class="hr">' + h.role + '</div>'
+    + '<div class="hd">' + h.desc + '</div>'
+    + '<div class="hk">Q ' + h.q.name + ' · W ' + h.w.name + '<br>E ' + h.e.name + ' · R ' + h.r.name + '</div>'
+    + '</div>').join('');
+  let sel = 'gale';
+  box.querySelectorAll('.hero').forEach(n => {
+    n.classList.toggle('sel', n.dataset.id === sel);
+    n.onclick = () => {
+      sel = n.dataset.id;
+      box.querySelectorAll('.hero').forEach(x => x.classList.toggle('sel', x === n));
+      NT.snd('coin');
+    };
+  });
+  document.getElementById('startBtn').onclick = () => {
+    NT.unlockAudio();
+    const diff = +document.querySelector('#diff .d.sel').dataset.v;
+    document.getElementById('heroPick').style.display = 'none';
+    document.getElementById('hud').style.display = '';
+    NT.newGame(sel, diff);
+    NT.snd('big');
+  };
+  document.querySelectorAll('#diff .d').forEach(d => {
+    d.onclick = () => { document.querySelectorAll('#diff .d').forEach(x => x.classList.toggle('sel', x === d)); };
+  });
+}
+function avColor(id) {
+  return { gale: '#3f7f5c', shade: '#4a3f7a', ember: '#8a4a2a', bulwark: '#3f5f7a', mist: '#2f7a72' }[id] || '#555';
+}
+
+addEventListener('DOMContentLoaded', () => {
+  NT.ui.init();
+  NT.render.init(document.getElementById('game'));
+  NT.input.bind(document.getElementById('game'));
+  buildHeroCards();
+  document.getElementById('pauseBtn').onclick = () => NT.ui.pause(true);
+  document.getElementById('resumeBtn').onclick = () => NT.ui.pause(false);
+  document.getElementById('quitBtn').onclick = () => location.reload();
+  document.getElementById('muteBtn').onclick = (e) => { e.target.textContent = NT.toggleMute() ? '🔇' : '🔊'; };
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+  requestAnimationFrame(loop);
+});
+
+})();
