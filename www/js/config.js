@@ -1,1 +1,171 @@
-KGZ1bmN0aW9uKCl7DQovKiDns5bmnpzmmpfmva4gLSDphY3nva4gKOWOn+WIm+e0oOadkCwg546p5rOV6Ie05pWsIE5pZ2h0IFRpZGUg57G75aS657OW5qih5byPKSAqLw0Kd2luZG93Lk5UID0gd2luZG93Lk5UIHx8IHt9Ow0Kd2luZG93Lk5ULm5ldCA9IHdpbmRvdy5OVC5uZXQgfHwge307IC8vIOiBlOacuuWxgiBzdHVi77yIbmV0LmpzIOacquWKoOi9veeahOmhtemdoueUqCAub24g5Yik5pat5Y2z5Y+v77yJDQoNCk5ULkNGRyA9IHsNCiAgV09STEQ6IHsgdzogMjYwMCwgaDogMTcwMCB9LA0KICBST1VORF9USU1FOiAxMDUsDQogIFJPVU5EUzogMywNCiAgTEVWRUxfQ0FQOiBbOCwgMTQsIDIwXSwNCiAgUkVTUEFXTl9CQVNFOiA1LA0KICBSRVNQQVdOX1BFUl9MVkw6IDAuNTUsDQogIENBUlJZX0hQX1BFTkFMVFk6IDAuMDUsDQogIERFUE9TSVRfUkFESVVTOiAxMzAsDQogIFdFTExfU1RFQUw6IDEwLA0KICBWQVRfSElUX1NURUFMOiAxLA0KICBST1NUSEFOX0FUOiA0NSwNCiAgUk9TSF9TQ09SRTogMzAwLA0KICBTQ09SRV9QRVJfQ0FORFk6IDcsDQogIFNDT1JFX1BFUl9ST1NIOiAzLA0KICBDQU5EWV9CVVNIOiAxMSwNCiAgQlVZQkFDS19QRVJfUk9VTkQ6IDEsDQogIENSRUVQX1dBVkU6IDIyLA0KICBNQVhfSFA6IDYyMCwNCiAgQVRLX1JBTkdFOiAyNDAsDQogIEFUS19DRDogMS4wLA0KICBBVEtfRE1HOiA0NiwNCiAgTU9WRTogMjY1LA0KICBDQU1fVklFVzogNzUwLA0KfTsNCg0KTlQuVEVBTSA9IHsNCiAgMDogeyBuYW1lOiAn5aSp6L6JJywgc2hvcnQ6ICflpKnovoknLCBjb2xvcjogJyM3OWQ2NmInLCBkYXJrOiAnIzJjNGEyYScsIGJhc2U6IHsgeDogMjAwLCB5OiA4NTAgfSB9LA0KICAxOiB7IG5hbWU6ICflpJzprYcnLCBzaG9ydDogJ+WknOmthycsIGNvbG9yOiAnI2UzNjA0ZicsIGRhcms6ICcjNGEyNjIyJywgYmFzZTogeyB4OiAyNDAwLCB5OiA4NTAgfSB9LA0KfTsNCg0KTlQuTUFQID0gew0KICB2YXRzOiBbDQogICAgeyB0ZWFtOiAwLCB4OiAyMTAsIHk6IDg1MCwgaHA6IDE2MDAsIHI6IDYyIH0sDQogICAgeyB0ZWFtOiAxLCB4OiAyMzkwLCB5OiA4NTAsIGhwOiAxNjAwLCByOiA2MiB9LA0KICBdLA0KICB3ZWxsczogWw0KICAgIHsgdGVhbTogMCwgbGFuZTogMCwgeDogNzAwLCB5OiA0NzAsIGhwOiAxMTUwLCByOiA0NCB9LA0KICAgIHsgdGVhbTogMCwgbGFuZTogMSwgeDogNzAwLCB5OiAxMjMwLCBocDogMTE1MCwgcjogNDQgfSwNCiAgICB7IHRlYW06IDEsIGxhbmU6IDAsIHg6IDE5MDAsIHk6IDQ3MCwgaHA6IDExNTAsIHI6IDQ0IH0sDQogICAgeyB0ZWFtOiAxLCBsYW5lOiAxLCB4OiAxOTAwLCB5OiAxMjMwLCBocDogMTE1MCwgcjogNDQgfSwNCiAgXSwNCiAgY2FtcHM6IFsNCiAgICB7IHg6IDEwMTAsIHk6IDMwMCwgbjogMyB9LCB7IHg6IDE1OTAsIHk6IDMwMCwgbjogMyB9LA0KICAgIHsgeDogMTAxMCwgeTogMTQwMCwgbjogMyB9LCB7IHg6IDE1OTAsIHk6IDE0MDAsIG46IDMgfSwNCiAgICB7IHg6IDEzMDAsIHk6IDUyMCwgbjogMiB9LCB7IHg6IDEzMDAsIHk6IDExODAsIG46IDIgfSwNCiAgICB7IHg6IDYyMCwgeTogODUwLCBuOiAyIH0sIHsgeDogMTk4MCwgeTogODUwLCBuOiAyIH0sDQogIF0sDQogIGJ1c2hlczogWw0KICAgIHsgeDogODgwLCB5OiA3MDAgfSwgeyB4OiAxNzIwLCB5OiAxMDAwIH0sIHsgeDogMTMwMCwgeTogMjQwIH0sIHsgeDogMTMwMCwgeTogMTQ2MCB9LA0KICAgIHsgeDogODgwLCB5OiAxMDAwIH0sIHsgeDogMTcyMCwgeTogNzAwIH0sDQogIF0sDQogIHJvc2hhblBpdDogeyB4OiAxMzAwLCB5OiA4NTAgfSwNCiAgbGFuZXM6IFsNCiAgICBbWzYyMCwgNDcwXSwgWzEwNTAsIDQwMF0sIFsxNTUwLCA0MDBdLCBbMTk4MCwgNDcwXV0sDQogICAgW1s2MjAsIDEyMzBdLCBbMTA1MCwgMTMwMF0sIFsxNTUwLCAxMzAwXSwgWzE5ODAsIDEyMzBdXSwNCiAgXSwNCiAgd2FsbHM6IFsNCiAgICB7IHg6IDExODAsIHk6IDE4MCwgdzogMjQwLCBoOiA5MCB9LCB7IHg6IDExODAsIHk6IDE0MzAsIHc6IDI0MCwgaDogOTAgfSwNCiAgICB7IHg6IDgzMCwgeTogNzAwLCB3OiAxMjAsIGg6IDEyMCB9LCB7IHg6IDE2NTAsIHk6IDg4MCwgdzogMTIwLCBoOiAxMjAgfSwNCiAgICB7IHg6IDQzMCwgeTogMjUwLCB3OiAxMTAsIGg6IDExMCB9LCB7IHg6IDIwNjAsIHk6IDEzNDAsIHc6IDExMCwgaDogMTEwIH0sDQogICAgeyB4OiA0MzAsIHk6IDEzNDAsIHc6IDExMCwgaDogMTEwIH0sIHsgeDogMjA2MCwgeTogMjUwLCB3OiAxMTAsIGg6IDExMCB9LA0KICBdLA0KfTsNCg0KTlQuSEVST0VTID0gWw0KICB7DQogICAgaWQ6ICdnYWxlJywgbmFtZTogJ+eWvumjjua4uOS+oCcsIHJvbGU6ICfmnLrliqgnLCBocDogNTkwLCBkbWc6IDQ4LCBzcGQ6IDI5MiwgcmFuZ2U6IDI1MCwgbWFuYTogMjYwLA0KICAgIGRlc2M6ICfpq5jmnLrliqjov5Dns5bmiYvvvJrpl6rnjrDmiqLns5bvvIzplb/nrq3miKrmnYDjgIInLA0KICAgIHE6IHsgbmFtZTogJ+eWvuW9semXqicsIHR5cGU6ICdibGluaycsIGNkOiA3LCBtYW5hOiA0NSwgZGlzdDogNDMwIH0sDQogICAgdzogeyBuYW1lOiAn56m/5LqR566tJywgdHlwZTogJ3Nob3QnLCBjZDogNS41LCBtYW5hOiA1MCwgZG1nOiAxMzAsIHJhbmdlOiA3MDAsIHNwZWVkOiA5MDAgfSwNCiAgICBlOiB7IG5hbWU6ICfns5bmnpzno4HlvJUnLCB0eXBlOiAnbWFnbmV0JywgY2Q6IDEyLCBtYW5hOiA2MCwgcmFkaXVzOiA1MjAgfSwNCiAgICByOiB7IG5hbWU6ICfns5bmva7lpZTmtownLCB0eXBlOiAnaGFzdGUnLCBjZDogNDIsIG1hbmE6IDEwMCwgZHVyOiA2LCBzcGQ6IDAuNTUgfSwNCiAgfSwNCiAgew0KICAgIGlkOiAnc2hhZGUnLCBuYW1lOiAn5b2x54iq5Yi65a6iJywgcm9sZTogJ+eIhuWPkScsIGhwOiA2MDAsIGRtZzogNTYsIHNwZDogMjcyLCByYW5nZTogMTMwLCBtYW5hOiAyNDAsDQogICAgZGVzYzogJ+makOi6q+WBt+WutuS4k+eyvu+8mua9nOihjOe7leWQju+8jOS4gOWHu+WkuuezluOAgicsDQogICAgcTogeyBuYW1lOiAn5b2x6KKtJywgdHlwZTogJ2JsaW5rJywgY2Q6IDgsIG1hbmE6IDUwLCBkaXN0OiAzODAgfSwNCiAgICB3OiB7IG5hbWU6ICflibLlloknLCB0eXBlOiAnc3RyaWtlJywgY2Q6IDYsIG1hbmE6IDQ1LCBkbWc6IDIxMCwgcmFuZ2U6IDE5MCB9LA0KICAgIGU6IHsgbmFtZTogJ+a9nOihjCcsIHR5cGU6ICdpbnZpcycsIGNkOiAxNiwgbWFuYTogNTUsIGR1cjogNSB9LA0KICAgIHI6IHsgbmFtZTogJ+aal+W9seWkhOWIkScsIHR5cGU6ICdzdHJpa2UnLCBjZDogNDAsIG1hbmE6IDExMCwgZG1nOiA0MzAsIHJhbmdlOiAyNjAsIGJ1cnN0OiB0cnVlIH0sDQogIH0sDQogIHsNCiAgICBpZDogJ2VtYmVyJywgbmFtZTogJ+eGlOeBq+acr+WjqycsIHJvbGU6ICflm6LmiJgnLCBocDogNjEwLCBkbWc6IDQ0LCBzcGQ6IDI1OCwgcmFuZ2U6IDMwMCwgbWFuYTogMzQwLA0KICAgIGRlc2M6ICfojIPlm7TovpPlh7rvvJrkuIDms6LmuIXlhbXvvIzkuIDlm6Llrprog5zotJ/jgIInLA0KICAgIHE6IHsgbmFtZTogJ+eIhueHgycsIHR5cGU6ICdhb2UnLCBjZDogNiwgbWFuYTogNjAsIGRtZzogMTUwLCByYWRpdXM6IDI1MCB9LA0KICAgIHc6IHsgbmFtZTogJ+ayiem7mOeEsCcsIHR5cGU6ICdzaWxlbmNlJywgY2Q6IDksIG1hbmE6IDU1LCBkbWc6IDcwLCByYWRpdXM6IDI3MCwgZHVyOiAyLjYgfSwNCiAgICBlOiB7IG5hbWU6ICfngr3miqQnLCB0eXBlOiAnc2hpZWxkJywgY2Q6IDE0LCBtYW5hOiA2MCwgYW1vdW50OiAyNjAsIGR1cjogNiB9LA0KICAgIHI6IHsgbmFtZTogJ+mZqOeBqycsIHR5cGU6ICdhb2UnLCBjZDogNDQsIG1hbmE6IDEzMCwgZG1nOiA0MjAsIHJhZGl1czogMzQwLCBzdHVuOiAxLjEgfSwNCiAgfSwNCiAgew0KICAgIGlkOiAnYnVsd2FyaycsIG5hbWU6ICflt6jlipvlrojljasnLCByb2xlOiAn5YmN5o6SJywgaHA6IDc4MCwgZG1nOiA0Miwgc3BkOiAyNTAsIHJhbmdlOiAxNDAsIG1hbmE6IDIyMCwNCiAgICBkZXNjOiAn5omb57q/5L+d57OW77ya5Ye76YCA5byA6YGT77yM5pu/6Zif5Y+L5oyh6IKJ5bGx44CCJywNCiAgICBxOiB7IG5hbWU6ICfpnIflnLAnLCB0eXBlOiAnYW9lJywgY2Q6IDcsIG1hbmE6IDUwLCBkbWc6IDkwLCByYWRpdXM6IDIzMCwgc3R1bjogMC45IH0sDQogICAgdzogeyBuYW1lOiAn6ZOB5aOBJywgdHlwZTogJ3NoaWVsZCcsIGNkOiAxMiwgbWFuYTogNTAsIGFtb3VudDogNDIwLCBkdXI6IDcgfSwNCiAgICBlOiB7IG5hbWU6ICflmLLorr3lh7snLCB0eXBlOiAnYmFzaCcsIGNkOiAxMCwgbWFuYTogNDUsIGRtZzogMTEwLCByYW5nZTogMjAwIH0sDQogICAgcjogeyBuYW1lOiAn5LiN5Yqo5aaC5bGxJywgdHlwZTogJ2hhc3RlJywgY2Q6IDQwLCBtYW5hOiAxMDAsIGR1cjogNywgc3BkOiAwLjIsIGRyOiAwLjQ1IH0sDQogIH0sDQogIHsNCiAgICBpZDogJ21pc3QnLCBuYW1lOiAn56eY5pyv5YygJywgcm9sZTogJ+i+heWKqScsIGhwOiA2NDAsIGRtZzogNDAsIHNwZDogMjYyLCByYW5nZTogMjgwLCBtYW5hOiAzMjAsDQogICAgZGVzYzogJ+e7reiIquS4juS8oOmAge+8muWltuS9j+WFqOmYn++8jOezluiii+mAn+i/kOOAgicsDQogICAgcTogeyBuYW1lOiAn5rK755aX6Zu+JywgdHlwZTogJ2hlYWwnLCBjZDogOCwgbWFuYTogNjUsIGFtb3VudDogMjAwLCByYWRpdXM6IDMwMCB9LA0KICAgIHc6IHsgbmFtZTogJ+e8k+ihjOazpScsIHR5cGU6ICdzbG93JywgY2Q6IDcsIG1hbmE6IDUwLCBkbWc6IDYwLCByYWRpdXM6IDI2MCwgZHVyOiAyLjQgfSwNCiAgICBlOiB7IG5hbWU6ICfns5booovkvKDpgIEnLCB0eXBlOiAnbWFnbmV0JywgY2Q6IDExLCBtYW5hOiA1NSwgcmFkaXVzOiA0NjAgfSwNCiAgICByOiB7IG5hbWU6ICfnvqTkvZPlm57ln44nLCB0eXBlOiAnaGVhbCcsIGNkOiAzOCwgbWFuYTogMTIwLCBhbW91bnQ6IDM4MCwgcmFkaXVzOiA0MjAsIHRwOiB0cnVlIH0sDQogIH0sDQogIHsNCiAgICBpZDogJ3Rob3JuJywgbmFtZTogJ+iNhuajmOiQqOa7oScsIHJvbGU6ICfmjqfliLYnLCBocDogNjUwLCBkbWc6IDQzLCBzcGQ6IDI1OCwgcmFuZ2U6IDI3MCwgbWFuYTogMzAwLA0KICAgIGRlc2M6ICflrprouqvplIHov5Dns5bmiYvvvJrol6TolJPnvKDkurrvvIznvqTkvZPmsonpu5jjgIInLA0KICAgIHE6IHsgbmFtZTogJ+e8oOi2s+iXpCcsIHR5cGU6ICdzbG93JywgY2Q6IDcsIG1hbmE6IDU1LCBkbWc6IDcwLCByYWRpdXM6IDI1MCwgZHVyOiAzLjIgfSwNCiAgICB3OiB7IG5hbWU6ICfojYbmo5jniIYnLCB0eXBlOiAnYW9lJywgY2Q6IDgsIG1hbmE6IDYwLCBkbWc6IDEyMCwgcmFkaXVzOiAyNDAsIHN0dW46IDAuNyB9LA0KICAgIGU6IHsgbmFtZTogJ+mdmem7mOWSkicsIHR5cGU6ICdzaWxlbmNlJywgY2Q6IDEyLCBtYW5hOiA2NSwgZG1nOiA1MCwgcmFkaXVzOiAyODAsIGR1cjogMyB9LA0KICAgIHI6IHsgbmFtZTogJ+S4h+iXpOWZrOmtgicsIHR5cGU6ICdhb2UnLCBjZDogNDIsIG1hbmE6IDEyNSwgZG1nOiAzMzAsIHJhZGl1czogMzMwLCBzdHVuOiAxLjYgfSwNCiAgfSwNCiAgew0KICAgIGlkOiAncXVha2UnLCBuYW1lOiAn6Zu35bCKJywgcm9sZTogJ+WbouaImCcsIGhwOiA2MDAsIGRtZzogNDUsIHNwZDogMjYyLCByYW5nZTogMjkwLCBtYW5hOiAzMzAsDQogICAgZGVzYzogJ+aXoOinhumakOi6q+eahOWFqOWbvuaJk+WHu++8muecn+inhuS5i+ecvO+8jOiQvembt+aIkOmYteOAgicsDQogICAgcTogeyBuYW1lOiAn6JC96Zu3JywgdHlwZTogJ2FvZScsIGNkOiA2LCBtYW5hOiA1NSwgZG1nOiAxNDAsIHJhZGl1czogMjIwIH0sDQogICAgdzogeyBuYW1lOiAn5oSf55S1JywgdHlwZTogJ3Nsb3cnLCBjZDogOCwgbWFuYTogNTAsIGRtZzogODAsIHJhZGl1czogMjYwLCBkdXI6IDIgfSwNCiAgICBlOiB7IG5hbWU6ICfnnJ/op4YnLCB0eXBlOiAnaGFzdGUnLCBjZDogMTUsIG1hbmE6IDQ1LCBkdXI6IDYsIHNwZDogMC4xNSwgc2lnaHQ6IHRydWUgfSwNCiAgICByOiB7IG5hbWU6ICflpKnpm7fpmLUnLCB0eXBlOiAnYW9lJywgY2Q6IDQ1LCBtYW5hOiAxMzUsIGRtZzogNDYwLCByYWRpdXM6IDMyMCwgc3R1bjogMC44IH0sDQogIH0sDQogIHsNCiAgICBpZDogJ2hleCcsIG5hbWU6ICflt6vljLvlrablvpInLCByb2xlOiAn6L6F5YqpJywgaHA6IDYyMCwgZG1nOiA0MSwgc3BkOiAyNjUsIHJhbmdlOiAyNzUsIG1hbmE6IDMxMCwNCiAgICBkZXNjOiAn5YmK5byx5LiO5YG35Y+W77ya6K+F5ZKS5YeP6YCf77yM6aG65omL54m157OW44CCJywNCiAgICBxOiB7IG5hbWU6ICfomZrlvLHlkpInLCB0eXBlOiAnc2xvdycsIGNkOiA2LjUsIG1hbmE6IDUwLCBkbWc6IDU1LCByYWRpdXM6IDI1MCwgZHVyOiAzIH0sDQogICAgdzogeyBuYW1lOiAn5YG357OW5omLJywgdHlwZTogJ21hZ25ldCcsIGNkOiAxMCwgbWFuYTogNjAsIHJhZGl1czogNDAwIH0sDQogICAgZTogeyBuYW1lOiAn5oqk5L2T6Zu+JywgdHlwZTogJ3NoaWVsZCcsIGNkOiAxMywgbWFuYTogNTUsIGFtb3VudDogMjQwLCBkdXI6IDYgfSwNCiAgICByOiB7IG5hbWU6ICfnvqTnlpfom4onLCB0eXBlOiAnaGVhbCcsIGNkOiA0MCwgbWFuYTogMTE1LCBhbW91bnQ6IDM0MCwgcmFkaXVzOiA0MDAgfSwNCiAgfSwNCiAgew0KICAgIGlkOiAndGl0YW4nLCBuYW1lOiAn56KO5Zyw5rOw5Z2mJywgcm9sZTogJ+WJjeaOkicsIGhwOiA4MjAsIGRtZzogNDQsIHNwZDogMjQ0LCByYW5nZTogMTQ1LCBtYW5hOiAyMTAsDQogICAgZGVzYzogJ+W8gOWbouacuuWZqO+8mui3s+i/m+S6uuWghu+8jOS4gOiEmuWumuS5vuWdpOOAgicsDQogICAgcTogeyBuYW1lOiAn56KO5ZywJywgdHlwZTogJ2FvZScsIGNkOiA3LjUsIG1hbmE6IDU1LCBkbWc6IDEwMCwgcmFkaXVzOiAyNTAsIHN0dW46IDEuMSB9LA0KICAgIHc6IHsgbmFtZTogJ+WyqeiCpCcsIHR5cGU6ICdzaGllbGQnLCBjZDogMTMsIG1hbmE6IDU1LCBhbW91bnQ6IDQ2MCwgZHVyOiA3IH0sDQogICAgZTogeyBuYW1lOiAn5oqV5o63JywgdHlwZTogJ2Jhc2gnLCBjZDogOS41LCBtYW5hOiA1MCwgZG1nOiAxMjAsIHJhbmdlOiAyMTAgfSwNCiAgICByOiB7IG5hbWU6ICflpKflnLDpnIflh7snLCB0eXBlOiAnYW9lJywgY2Q6IDQzLCBtYW5hOiAxMTAsIGRtZzogMzUwLCByYWRpdXM6IDM2MCwgc3R1bjogMS44IH0sDQogIH0sDQogIHsNCiAgICBpZDogJ3dyYWl0aCcsIG5hbWU6ICfmgKjngbUnLCByb2xlOiAn5py65YqoJywgaHA6IDU3MCwgZG1nOiA1MCwgc3BkOiAyODgsIHJhbmdlOiAyMzUsIG1hbmE6IDI3MCwNCiAgICBkZXNjOiAn5bm954G16Iis5oqi57OW77ya5r2c6KGM56m/5aKZ5L2N77yM5p2l5Y675peg55eV44CCJywNCiAgICBxOiB7IG5hbWU6ICflub3mraUnLCB0eXBlOiAnYmxpbmsnLCBjZDogNi41LCBtYW5hOiA0MCwgZGlzdDogNDAwIH0sDQogICAgdzogeyBuYW1lOiAn5oCo54GrJywgdHlwZTogJ3Nob3QnLCBjZDogNSwgbWFuYTogNDUsIGRtZzogMTIwLCByYW5nZTogNjIwLCBzcGVlZDogODgwIH0sDQogICAgZTogeyBuYW1lOiAn6Jma5YyWJywgdHlwZTogJ2ludmlzJywgY2Q6IDE0LCBtYW5hOiA1MCwgZHVyOiA1LjUgfSwNCiAgICByOiB7IG5hbWU6ICfkuqHogIXkuYvmi6UnLCB0eXBlOiAnYW9lJywgY2Q6IDQwLCBtYW5hOiAxMTUsIGRtZzogMzAwLCByYWRpdXM6IDMwMCwgc3R1bjogMC42IH0sDQogIH0sDQpdOw0KDQovKiDmr4/kuKroi7Hpm4TkuJPlsZ7popzoibLvvIjpgInkurrlpLTlg4/jgIHmiJjlnLrmnKzkvZPjgIHlsI/lnLDlm77nu5/kuIDkvb/nlKjvvIkgKi8NCk5ULkhFUk9fQ09MT1JTID0gew0KICBnYWxlOiAnIzQzYzc2ZicsIHNoYWRlOiAnIzhmN2FlOCcsIGVtYmVyOiAnI2ZmOGE0ZCcsIGJ1bHdhcms6ICcjN2Y5ZmM0JywgbWlzdDogJyMzZmM5YjgnLA0KICB0aG9ybjogJyNiMGQyNGEnLCBxdWFrZTogJyNmZmQ3NWUnLCBoZXg6ICcjYzU4Y2ZmJywgdGl0YW46ICcjYzk4YTVhJywgd3JhaXRoOiAnIzZmZDhlOCcsDQp9Ow0KTlQuaGVyb0NvbG9yID0gZnVuY3Rpb24gKGlkKSB7IHJldHVybiBOVC5IRVJPX0NPTE9SU1tpZF0gfHwgJyM5YWInOyB9Ow0KDQpOVC5JVEVNUyA9IFsNCiAgeyBpZDogJ2Jvb3RzJywgbmFtZTogJ+eWvumjjumdtCcsIGNvc3Q6IDI2MCwgZGVzYzogJ+enu+mAnyArMTQlJyB9LA0KICB7IGlkOiAnYmxhZGUnLCBuYW1lOiAn6KOC57OW5YiDJywgY29zdDogNDIwLCBkZXNjOiAn5pS75Ye7ICsyMCcgfSwNCiAgeyBpZDogJ3JpbmcnLCBuYW1lOiAn5a6I5oqk5oyH546vJywgY29zdDogMzIwLCBkZXNjOiAn55Sf5ZG9ICsyMjAnIH0sDQogIHsgaWQ6ICd3YXJkJywgbmFtZTogJ+S+puW9ouecn+ecvCcsIGNvc3Q6IDIwMCwgZGVzYzogJ+ivhuegtOmakOi6qyAo5Y2K5b6ENTIwKScgfSwNCiAgeyBpZDogJ2JsaW5rJywgbmFtZTogJ+mXqueOsOS5i+WIgycsIGNvc3Q6IDkwMCwgZGVzYzogJ+S4u+WKqOmXqueOsCA0ODAnIH0sDQpdOw0KDQpOVC5ST1NIX0RFTUFORCA9IChyb3VuZCwgbGVhZCkgPT4gNSArIHJvdW5kICogMiArIE1hdGguZmxvb3IobGVhZCAvIDYpOw0KDQp9KSgpOw0K
+(function(){
+/* 糖果暗潮 - 配置 (原创素材, 玩法致敬 Night Tide 类夺糖模式) */
+window.NT = window.NT || {};
+window.NT.net = window.NT.net || {}; // 联机层 stub（net.js 未加载的页面用 .on 判断即可）
+
+NT.CFG = {
+  WORLD: { w: 2600, h: 1700 },
+  ROUND_TIME: 105,
+  ROUNDS: 3,
+  LEVEL_CAP: [8, 14, 20],
+  RESPAWN_BASE: 5,
+  RESPAWN_PER_LVL: 0.55,
+  CARRY_HP_PENALTY: 0.05,
+  DEPOSIT_RADIUS: 130,
+  WELL_STEAL: 10,
+  VAT_HIT_STEAL: 1,
+  ROSTHAN_AT: 45,
+  ROSH_SCORE: 300,
+  SCORE_PER_CANDY: 7,
+  SCORE_PER_ROSH: 3,
+  CANDY_BUSH: 11,
+  BUYBACK_PER_ROUND: 1,
+  CREEP_WAVE: 22,
+  MAX_HP: 620,
+  ATK_RANGE: 240,
+  ATK_CD: 1.0,
+  ATK_DMG: 46,
+  MOVE: 265,
+  CAM_VIEW: 750,
+};
+
+NT.TEAM = {
+  0: { name: '天辉', short: '天辉', color: '#79d66b', dark: '#2c4a2a', base: { x: 200, y: 850 } },
+  1: { name: '夜魇', short: '夜魇', color: '#e3604f', dark: '#4a2622', base: { x: 2400, y: 850 } },
+};
+
+NT.MAP = {
+  vats: [
+    { team: 0, x: 210, y: 850, hp: 1600, r: 62 },
+    { team: 1, x: 2390, y: 850, hp: 1600, r: 62 },
+  ],
+  wells: [
+    { team: 0, lane: 0, x: 700, y: 470, hp: 1150, r: 44 },
+    { team: 0, lane: 1, x: 700, y: 1230, hp: 1150, r: 44 },
+    { team: 1, lane: 0, x: 1900, y: 470, hp: 1150, r: 44 },
+    { team: 1, lane: 1, x: 1900, y: 1230, hp: 1150, r: 44 },
+  ],
+  camps: [
+    { x: 1010, y: 300, n: 3 }, { x: 1590, y: 300, n: 3 },
+    { x: 1010, y: 1400, n: 3 }, { x: 1590, y: 1400, n: 3 },
+    { x: 1300, y: 520, n: 2 }, { x: 1300, y: 1180, n: 2 },
+    { x: 620, y: 850, n: 2 }, { x: 1980, y: 850, n: 2 },
+  ],
+  bushes: [
+    { x: 880, y: 700 }, { x: 1720, y: 1000 }, { x: 1300, y: 240 }, { x: 1300, y: 1460 },
+    { x: 880, y: 1000 }, { x: 1720, y: 700 },
+  ],
+  roshanPit: { x: 1300, y: 850 },
+  lanes: [
+    [[620, 470], [1050, 400], [1550, 400], [1980, 470]],
+    [[620, 1230], [1050, 1300], [1550, 1300], [1980, 1230]],
+  ],
+  walls: [
+    { x: 1180, y: 180, w: 240, h: 90 }, { x: 1180, y: 1430, w: 240, h: 90 },
+    { x: 830, y: 700, w: 120, h: 120 }, { x: 1650, y: 880, w: 120, h: 120 },
+    { x: 430, y: 250, w: 110, h: 110 }, { x: 2060, y: 1340, w: 110, h: 110 },
+    { x: 430, y: 1340, w: 110, h: 110 }, { x: 2060, y: 250, w: 110, h: 110 },
+  ],
+};
+
+NT.HEROES = [
+  {
+    id: 'gale', name: '疾风游侠', role: '机动', hp: 590, dmg: 48, spd: 292, range: 250, mana: 260,
+    desc: '高机动运糖手：闪现抢糖，长箭截杀。',
+    q: { name: '疾影闪', type: 'blink', cd: 7, mana: 45, dist: 430 },
+    w: { name: '穿云箭', type: 'shot', cd: 5.5, mana: 50, dmg: 130, range: 700, speed: 900 },
+    e: { name: '糖果磁引', type: 'magnet', cd: 12, mana: 60, radius: 520 },
+    r: { name: '糖潮奔涌', type: 'haste', cd: 42, mana: 100, dur: 6, spd: 0.55 },
+  },
+  {
+    id: 'shade', name: '影爪刺客', role: '爆发', hp: 600, dmg: 56, spd: 272, range: 130, mana: 240,
+    desc: '隐身偷家专精：潜行绕后，一击夺糖。',
+    q: { name: '影袭', type: 'blink', cd: 8, mana: 50, dist: 380 },
+    w: { name: '割喉', type: 'strike', cd: 6, mana: 45, dmg: 210, range: 190 },
+    e: { name: '潜行', type: 'invis', cd: 16, mana: 55, dur: 5 },
+    r: { name: '暗影处刑', type: 'strike', cd: 40, mana: 110, dmg: 430, range: 260, burst: true },
+  },
+  {
+    id: 'ember', name: '熔火术士', role: '团战', hp: 610, dmg: 44, spd: 258, range: 300, mana: 340,
+    desc: '范围输出：一波清兵，一团定胜负。',
+    q: { name: '爆燃', type: 'aoe', cd: 6, mana: 60, dmg: 150, radius: 250 },
+    w: { name: '沉默焰', type: 'silence', cd: 9, mana: 55, dmg: 70, radius: 270, dur: 2.6 },
+    e: { name: '炽护', type: 'shield', cd: 14, mana: 60, amount: 260, dur: 6 },
+    r: { name: '陨火', type: 'aoe', cd: 44, mana: 130, dmg: 420, radius: 340, stun: 1.1 },
+  },
+  {
+    id: 'bulwark', name: '巨力守卫', role: '前排', hp: 780, dmg: 42, spd: 250, range: 140, mana: 220,
+    desc: '扛线保糖：击退开道，替队友挡肉山。',
+    q: { name: '震地', type: 'aoe', cd: 7, mana: 50, dmg: 90, radius: 230, stun: 0.9 },
+    w: { name: '铁壁', type: 'shield', cd: 12, mana: 50, amount: 420, dur: 7 },
+    e: { name: '嘲讽击', type: 'bash', cd: 10, mana: 45, dmg: 110, range: 200 },
+    r: { name: '不动如山', type: 'haste', cd: 40, mana: 100, dur: 7, spd: 0.2, dr: 0.45 },
+  },
+  {
+    id: 'mist', name: '秘术匠', role: '辅助', hp: 640, dmg: 40, spd: 262, range: 280, mana: 320,
+    desc: '续航与传送：奶住全队，糖袋速运。',
+    q: { name: '治疗雾', type: 'heal', cd: 8, mana: 65, amount: 200, radius: 300 },
+    w: { name: '缓行泥', type: 'slow', cd: 7, mana: 50, dmg: 60, radius: 260, dur: 2.4 },
+    e: { name: '糖袋传送', type: 'magnet', cd: 11, mana: 55, radius: 460 },
+    r: { name: '群体回城', type: 'heal', cd: 38, mana: 120, amount: 380, radius: 420, tp: true },
+  },
+  {
+    id: 'thorn', name: '荆棘萨满', role: '控制', hp: 650, dmg: 43, spd: 258, range: 270, mana: 300,
+    desc: '定身锁运糖手：藤蔓缠人，群体沉默。',
+    q: { name: '缠足藤', type: 'slow', cd: 7, mana: 55, dmg: 70, radius: 250, dur: 3.2 },
+    w: { name: '荆棘爆', type: 'aoe', cd: 8, mana: 60, dmg: 120, radius: 240, stun: 0.7 },
+    e: { name: '静默咒', type: 'silence', cd: 12, mana: 65, dmg: 50, radius: 280, dur: 3 },
+    r: { name: '万藤噬魂', type: 'aoe', cd: 42, mana: 125, dmg: 330, radius: 330, stun: 1.6 },
+  },
+  {
+    id: 'quake', name: '雷尊', role: '团战', hp: 600, dmg: 45, spd: 262, range: 290, mana: 330,
+    desc: '无视隐身的全图打击：真视之眼，落雷成阵。',
+    q: { name: '落雷', type: 'aoe', cd: 6, mana: 55, dmg: 140, radius: 220 },
+    w: { name: '感电', type: 'slow', cd: 8, mana: 50, dmg: 80, radius: 260, dur: 2 },
+    e: { name: '真视', type: 'haste', cd: 15, mana: 45, dur: 6, spd: 0.15, sight: true },
+    r: { name: '天雷阵', type: 'aoe', cd: 45, mana: 135, dmg: 460, radius: 320, stun: 0.8 },
+  },
+  {
+    id: 'hex', name: '巫医学徒', role: '辅助', hp: 620, dmg: 41, spd: 265, range: 275, mana: 310,
+    desc: '削弱与偷取：诅咒减速，顺手牵糖。',
+    q: { name: '虚弱咒', type: 'slow', cd: 6.5, mana: 50, dmg: 55, radius: 250, dur: 3 },
+    w: { name: '偷糖手', type: 'magnet', cd: 10, mana: 60, radius: 400 },
+    e: { name: '护体雾', type: 'shield', cd: 13, mana: 55, amount: 240, dur: 6 },
+    r: { name: '群疗蛊', type: 'heal', cd: 40, mana: 115, amount: 340, radius: 400 },
+  },
+  {
+    id: 'titan', name: '碎地泰坦', role: '前排', hp: 820, dmg: 44, spd: 244, range: 145, mana: 210,
+    desc: '开团机器：跳进人堆，一脚定乾坤。',
+    q: { name: '碎地', type: 'aoe', cd: 7.5, mana: 55, dmg: 100, radius: 250, stun: 1.1 },
+    w: { name: '岩肤', type: 'shield', cd: 13, mana: 55, amount: 460, dur: 7 },
+    e: { name: '投掷', type: 'bash', cd: 9.5, mana: 50, dmg: 120, range: 210 },
+    r: { name: '大地震击', type: 'aoe', cd: 43, mana: 110, dmg: 350, radius: 360, stun: 1.8 },
+  },
+  {
+    id: 'wraith', name: '怨灵', role: '机动', hp: 570, dmg: 50, spd: 288, range: 235, mana: 270,
+    desc: '幽灵般抢糖：潜行穿墙位，来去无痕。',
+    q: { name: '幽步', type: 'blink', cd: 6.5, mana: 40, dist: 400 },
+    w: { name: '怨火', type: 'shot', cd: 5, mana: 45, dmg: 120, range: 620, speed: 880 },
+    e: { name: '虚化', type: 'invis', cd: 14, mana: 50, dur: 5.5 },
+    r: { name: '亡者之拥', type: 'aoe', cd: 40, mana: 115, dmg: 300, radius: 300, stun: 0.6 },
+  },
+];
+
+/* 每个英雄专属颜色（选人头像、战场本体、小地图统一使用） */
+NT.HERO_COLORS = {
+  gale: '#43c76f', shade: '#8f7ae8', ember: '#ff8a4d', bulwark: '#7f9fc4', mist: '#3fc9b8',
+  thorn: '#b0d24a', quake: '#ffd75e', hex: '#c58cff', titan: '#c98a5a', wraith: '#6fd8e8',
+};
+NT.heroColor = function (id) { return NT.HERO_COLORS[id] || '#9ab'; };
+
+NT.ITEMS = [
+  { id: 'boots', name: '疾风靴', cost: 260, desc: '移速 +14%' },
+  { id: 'blade', name: '裂糖刃', cost: 420, desc: '攻击 +20' },
+  { id: 'ring', name: '守护指环', cost: 320, desc: '生命 +220' },
+  { id: 'ward', name: '侦形真眼', cost: 200, desc: '识破隐身 (半径520)' },
+  { id: 'blink', name: '闪现之刃', cost: 900, desc: '主动闪现 480' },
+];
+
+NT.ROSH_DEMAND = (round, lead) => 5 + round * 2 + Math.floor(lead / 6);
+
+})();
