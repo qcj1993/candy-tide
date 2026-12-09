@@ -12,7 +12,9 @@ R.init = function (canvas) {
   addEventListener('resize', R.resize);
 };
 R.resize = function () {
-  DPR = Math.min(2, devicePixelRatio || 1);
+  // 跟随设备原生像素比（iPhone Pro Max 为 3，即 1284x2778 原生渲染），
+  // 上限放宽到 3 保证 ≥1080p 清晰画面；再高会吃内存且肉眼无差别
+  DPR = Math.max(1, Math.min(3, devicePixelRatio || 1));
   W = cv.clientWidth = innerWidth; H = cv.clientHeight = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
