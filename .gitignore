@@ -9,6 +9,14 @@ ios/App/App/public/
 dbg.js
 ios/App/App/Assets.xcassets/Splash.imageset/*.png
 htmlcheck.js
+smoketest.js
+shot.html
+shot-*.png
 simtest.js
+dbg.js
+htmlcheck.js
 package-lock.json
-simtest.js
+
+# Android 生成资源（icon.js 在 CI 生成）
+android/app/src/main/res/mipmap-*/ic_launcher*.png
+android/app/src/main/res/drawable*/splash.png
