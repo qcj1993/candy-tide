@@ -50,4 +50,15 @@ const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(S, 0); ihdr.writeUInt32BE(S, 4
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 fs.mkdirSync('www/icons', { recursive: true });
 fs.writeFileSync('www/icons/app-icon.png', png);
-console.log('icon ok', png.length);
+
+// 同一张图也用作 AppIcon 与 Splash，避免仓库里塞二进制
+const sets = [
+  'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png',
+  'ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png',
+];
+for (const p of sets) {
+  try { fs.mkdirSync(require('path').dirname(p), { recursive: true }); fs.writeFileSync(p, png); } catch (e) { console.log('skip', p, e.message); }
+}
+console.log('icon ok', png.length, 'targets', sets.length + 1);
