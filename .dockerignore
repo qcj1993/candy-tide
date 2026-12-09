@@ -1,0 +1,8 @@
+node_modules
+ios
+android
+*.ipa
+*.apk
+*.png
+.git
+www/icons

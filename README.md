@@ -6,10 +6,23 @@ Dota2「夜魇暗潮」玩法致敬游戏（原创素材）：3 轮糖果采集�
 
 ## 双人联机组队（可部署 NAS / DDNS，不限局域网）
 
-房主开房间，队友填同一地址 + 房间号加入，两人同队合作打 AI 夜魇。服务器只做消息中继（房主手机负责模拟），负载极低，任何能跑 Node 的机器都行——NAS、软路由、家里电脑、VPS 均可。
+房主开房间，队友填同一地址 + 房间号加入，两人同队合作打 AI 夜魇。服务器只做消息中继（房主手机负责模拟），负载极低，任何能跑 Node/Docker 的机器都行——NAS、软路由、家里电脑、VPS 均可。
+
+### NAS Docker 部署（推荐）
+
+把本仓库（或只拷 `Dockerfile`、`docker-compose.yml`、`room-server.js`、`www/`）放到 NAS，然后：
 
 ```bash
-# 零依赖，Node 16+，一条命令启动（默认端口 8573）
+docker compose up -d          # 或手动:
+# docker build -t candy-tide-room .
+# docker run -d --name candy-tide-room -p 8573:8573 --restart unless-stopped candy-tide-room
+```
+
+群晖/威联通可在 Container Manager / Container Station 里用 compose 直接粘贴 `docker-compose.yml` 的内容创建。自带健康检查（/healthz），崩溃自动重启。
+
+### 裸机部署（装了 Node 16+ 也行）
+
+```bash
 node room-server.js 8573
 ```
 

@@ -1,0 +1,10 @@
+# 糖果暗潮 · 联机房间服务器
+# 放到 NAS 上:  docker compose up -d
+services:
+  candy-tide-room:
+    build: .
+    image: candy-tide-room:latest
+    container_name: candy-tide-room
+    ports:
+      - "8573:8573"        # 左边可改成你想对外用的端口
+    restart: unless-stopped
