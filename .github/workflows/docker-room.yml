@@ -1,0 +1,28 @@
+name: 打包 联机服务器 Docker 离线包
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'room-server.js'
+      - 'www/**'
+      - 'Dockerfile'
+      - '.github/workflows/docker-room.yml'
+  workflow_dispatch:
+
+jobs:
+  offline-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建镜像 (linux/amd64，适配飞牛等 x86 NAS)
+        run: docker build -t candy-tide-room:latest .
+
+      - name: 导出离线包
+        run: docker save candy-tide-room:latest | gzip > candy-tide-room.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candy-tide-room-docker-offline
+          path: candy-tide-room.tar.gz

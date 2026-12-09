@@ -20,6 +20,12 @@ docker compose up -d          # 或手动:
 
 群晖/威联通可在 Container Manager / Container Station 里用 compose 直接粘贴 `docker-compose.yml` 的内容创建。自带健康检查（/healthz），崩溃自动重启。
 
+### 飞牛 fnOS 离线包（NAS 不方便联网拉镜像时）
+
+1. 本页 **Actions** → 「打包 联机服务器 Docker 离线包」→ 下载 `candy-tide-room-docker-offline`，解压得到 `candy-tide-room.tar.gz`
+2. 传到 NAS，SSH 执行 `docker load -i candy-tide-room.tar.gz`（或在 fnOS Docker「镜像-导入」里直接选这个文件）
+3. 用导入的镜像创建容器，端口映射 `8573:8573`，勾选「重启总是」
+
 ### 裸机部署（装了 Node 16+ 也行）
 
 ```bash
