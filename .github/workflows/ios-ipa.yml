@@ -20,6 +20,9 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add ios || true
           npx cap sync ios
+          node icon.js
+          mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp www/icons/app-icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
 
       - name: 编译 + Ad-hoc 签名 + 打包 ipa
         run: |

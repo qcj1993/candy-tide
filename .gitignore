@@ -1,10 +1,9 @@
 node_modules/
 ios/App/build/
 ios/App/Pods/
-ios/App/DerivedData/
 *.ipa
 .DS_Store
-simtest.js
-htmlcheck.js
+www/icons/
+ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+ios/App/App/public/
 dbg.js
-icon.js
