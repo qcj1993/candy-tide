@@ -20,3 +20,6 @@ package-lock.json
 # Android 生成资源（icon.js 在 CI 生成）
 android/app/src/main/res/mipmap-*/ic_launcher*.png
 android/app/src/main/res/drawable*/splash.png
+
+# Android 工程由 CI 用 npx cap add android 生成（含 gradle-wrapper.jar 二进制）
+android/
