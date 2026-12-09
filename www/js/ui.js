@@ -163,8 +163,9 @@ UI.gameOver = function () {
     + '<table class="sc"><tr><th></th><th style="color:#7fd66b">天辉</th><th style="color:#e3604f">夜魇</th></tr>' + rows + '</table>'
     + '<div class="btnrow"><button class="big" id="againBtn">再来一局</button><button class="ghost" id="menuBtn">返回选人</button></div>';
   el.over.style.display = 'flex';
-  document.getElementById('againBtn').onclick = () => { el.over.style.display = 'none'; NT.newGame(G.player.def.id, G.diff); };
-  document.getElementById('menuBtn').onclick = () => { location.reload(); };
+  const again = document.getElementById('againBtn'), back = document.getElementById('menuBtn');
+  if (again) again.onclick = () => { el.over.style.display = 'none'; NT.newGame(G.player.def.id, G.diff); };
+  if (back) back.onclick = () => location.reload();
   NT.log(win ? '胜利！加权总积分 ' + t0.score + ' : ' + t1.score : '惜败 ' + t0.score + ' : ' + t1.score, win ? '#a8f0a0' : '#ff9a8f');
 };
 

@@ -19,6 +19,7 @@ function loop(ts) {
 
 function buildHeroCards() {
   const box = document.getElementById('heroList');
+  if (!box) return; // harness pages (shot.html) without a picker
   box.innerHTML = NT.HEROES.map(h =>
     '<div class="hero" data-id="' + h.id + '">'
     + '<div class="av" style="background:' + avColor(h.id) + '">' + h.name.slice(0, 1) + '</div>'
