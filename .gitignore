@@ -10,3 +10,5 @@ dbg.js
 ios/App/App/Assets.xcassets/Splash.imageset/*.png
 htmlcheck.js
 simtest.js
+package-lock.json
+simtest.js
