@@ -34,16 +34,19 @@ function buildHeroCards() {
     n.onclick = () => {
       sel = n.dataset.id;
       box.querySelectorAll('.hero').forEach(x => x.classList.toggle('sel', x === n));
-      NT.snd('coin');
+      try { NT.snd('coin'); } catch (e) { }
     };
   });
   document.getElementById('startBtn').onclick = () => {
-    NT.unlockAudio();
-    const diff = +document.querySelector('#diff .d.sel').dataset.v;
+    // 顺序很重要：先真正开局，再碰音频。
+    // WKWebView 里 AudioContext 相关调用偶发抛错，放在前面会让整个 handler 中断，
+    // 表现就是 iPhone 上点「开始对局」毫无反应（卡在选人）。
+    const diffEl = document.querySelector('#diff .d.sel');
+    const diff = diffEl ? +diffEl.dataset.v : 1;
     document.getElementById('heroPick').style.display = 'none';
     document.getElementById('hud').style.display = '';
     NT.newGame(sel, diff);
-    NT.snd('big');
+    try { NT.unlockAudio(); NT.snd('big'); } catch (e) { }
   };
   document.querySelectorAll('#diff .d').forEach(d => {
     d.onclick = () => { document.querySelectorAll('#diff .d').forEach(x => x.classList.toggle('sel', x === d)); };

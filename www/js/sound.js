@@ -3,10 +3,20 @@ window.NT = window.NT || {};
 let AC = null, muted = false;
 
 function ac() {
-  if (!AC) { const Ctor = window.AudioContext || window.webkitAudioContext; if (!Ctor) return null; AC = new Ctor(); }
-  if (AC.state === 'suspended') AC.resume();
+  // WKWebView(ios) 在无手势/无音频会话时 new AudioContext 可能抛错，
+  // 一旦抛出会打断调用它的按钮 handler（例如「开始对局」），必须吞掉。
+  if (AC === DEAD) return null;
+  if (!AC) {
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) { AC = DEAD; return null; }
+      AC = new Ctor();
+    } catch (e) { AC = DEAD; return null; }
+  }
+  try { if (AC.state === 'suspended') AC.resume(); } catch (e) { }
   return AC;
 }
+const DEAD = { dead: true };
 
 const TONES = {
   atk: [420, 0.05, 'square', 0.05],
@@ -34,6 +44,6 @@ NT.snd = function (name) {
 };
 NT.toggleMute = function () { muted = !muted; return muted; };
 NT.isMuted = () => muted;
-NT.unlockAudio = function () { ac(); };
+NT.unlockAudio = function () { try { ac(); } catch (e) { } };
 
 })();

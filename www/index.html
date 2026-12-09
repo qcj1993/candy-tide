@@ -17,20 +17,22 @@
 <div id="heroPick" class="screen">
   <h1>糖果暗潮</h1>
   <p class="sub">玩法致敬 Dota2 夜魇暗潮 · 3 轮夺糖 · 肉山索要 · 加权积分<br>原创素材单机版 · 你打天辉，AI 打夜魇</p>
-  <div id="heroList" class="heroes"></div>
+  <div id="pickBody">
+    <div id="heroList" class="heroes"></div>
+    <div class="rules">
+      <b>怎么赢</b>
+      把地图上的糖果捡起来，送回己方<b>糖罐</b>。每轮 105 秒，罐里糖多的一方拿下该轮；三轮加权：<b>糖果×7 + 肉山击杀×300 + 轮胜×120 + 拆井×30 − 被拆罐×60</b>。<br>
+      <b>肉山</b>每轮第 45 秒出山，点名身上糖最多的英雄。走近按「交糖」喂饱它，否则它会一路追到杀死你，并诅咒你的队友。<br>
+      <b>带糖会掉血上限</b>（每颗 −5%），所以别囤，勤送罐。<br>
+      <b>操作</b> 左半屏拖动=移动 · 右下 QWER=技能（自动锁定最近目标）· 交糖/喂糖/传球/回城为功能键 · 回泉水可买东西。
+    </div>
+  </div>
   <div id="diff" class="diff">
     <div class="d" data-v="0">简单</div>
     <div class="d sel" data-v="1">普通</div>
     <div class="d" data-v="2">困难</div>
   </div>
   <button id="startBtn" class="big">开始对局</button>
-  <div class="rules">
-    <b>怎么赢</b>
-    把地图上的糖果捡起来，送回己方<b>糖罐</b>。每轮 105 秒，罐里糖多的一方拿下该轮；三轮加权：<b>糖果×7 + 肉山击杀×300 + 轮胜×120 + 拆井×30 − 被拆罐×60</b>。<br>
-    <b>肉山</b>每轮第 45 秒出山，点名身上糖最多的英雄。走近按「交糖」喂饱它，否则它会一路追到杀死你，并诅咒你的队友。<br>
-    <b>带糖会掉血上限</b>（每颗 −5%），所以别囤，勤送罐。<br>
-    <b>操作</b> 左半屏拖动=移动 · 右下 QWER=技能（自动锁定最近目标）· 交糖/喂糖/传球/回城为功能键 · 回泉水可买东西。
-  </div>
 </div>
 
 <!-- HUD -->
@@ -90,6 +92,24 @@
 
 <div id="over" class="screen" style="display:none"><div id="overBox"></div></div>
 
+<script>
+// iOS/WKWebView 上看不到控制台：任何脚本报错都直接显示在屏幕上，便于反馈
+window.onerror = function (msg, src, line, col) {
+  try {
+    var d = document.getElementById('errBox');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'errBox';
+      d.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9999;max-width:92%;background:rgba(120,10,10,.92);color:#ffd0c8;font:11px/1.4 monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
+      (document.body || document.documentElement).appendChild(d);
+    }
+    var f = String(src || '').split('/').pop();
+    d.textContent = ('⚠ ' + msg + '\n' + f + ':' + line + ':' + col + '\n' + d.textContent).slice(0, 600);
+  } catch (e) { }
+};
+window.addEventListener('unhandledrejection', function (e) {
+  window.onerror('Promise: ' + (e.reason && e.reason.message || e.reason), '', 0, 0);
+});
+</script>
 <script src="js/config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/entities.js"></script>
