@@ -5,7 +5,7 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
@@ -15,6 +15,10 @@ jobs:
           unzip -q godot.zip
           mv "Godot.app/Contents/MacOS/Godot" godot
           chmod +x godot
+          # Apple Silicon 上签名异常的二进制会被直接 SIGKILL，补一个 ad-hoc 签名
+          codesign --remove-signature godot 2>/dev/null || true
+          codesign --force --sign - godot
+          ./godot --version
 
       - name: 下载导出模板
         run: |
@@ -24,15 +28,16 @@ jobs:
           mv templates/* ~/Library/Application\ Support/Godot/export_templates/4.3.stable/
 
       - name: 导入资源
-        run: ./godot --headless --path . --import || true
+        run: ./godot --headless --path . --import
 
       - name: 导出 iOS Xcode 工程
         run: |
           # 只导出工程，签名交给后面手动 ad-hoc
           sed -i '' 's/application\/export_project_only=false/application\/export_project_only=true/' export_presets.cfg
+          sed -i '' 's/application\/app_store_team_id=""/application\/app_store_team_id="ABCD1234EF"/' export_presets.cfg
           mkdir -p ios_out
-          ./godot --headless --path . --export-release "iOS" ios_out/CandyTide
-          ls ios_out
+          ./godot --headless --path . --export-release "iOS" ios_out/CandyTide.xcodeproj
+          ls -la ios_out
 
       - name: 编译 + ad-hoc 签名 + 打包 ipa
         run: |
