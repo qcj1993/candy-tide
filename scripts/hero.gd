@@ -28,10 +28,25 @@ func setup(def: Dictionary, p_team: int, spawn: Vector2, player: bool) -> void:
 	mana_base = def.mana
 	mana = def.mana
 	hp = max_hp
-	setup_visual(def.color, radius)
+	_setup_hero_textures()
 	if not player:
 		ai = preload("res://scripts/hero_ai.gd").new()
 		ai.h = self
+
+
+func _setup_hero_textures() -> void:
+	var d := "res://assets/heroes/%s/" % hero_id
+	var move: Array = []
+	var idle: Array = []
+	var atk: Array = []
+	for suf in ["d", "r", "u", "l"]:
+		var mf: Array = []
+		for i in range(4):
+			mf.append(d + "walk_%s%d.png" % [suf, i])
+		move.append(mf)
+		idle.append([d + "idle_%s.png" % suf])
+		atk.append([d + "atk_%s.png" % suf])
+	setup_textures(move, idle, atk, [], Color(1, 1, 1, 0))
 
 
 func respawn_unit() -> void:

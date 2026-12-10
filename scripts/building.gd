@@ -21,10 +21,11 @@ func setup(o: Dictionary) -> void:
 	atk_range = o.get("atk_range", 0.0)
 	spd_base = 0.0
 	hp = max_hp
-	# 建筑视觉：更大更亮的底座
-	scale = Vector2(1.6, 1.6) if is_vat else Vector2(1.25, 1.25)
-	var col: Color = Config.team(team).color
-	setup_visual(col, radius / maxf(scale.x, 1.0))
+	# 建筑贴图：糖罐=木桶，糖井=火盆（Kenney CC0）
+	var path := "res://assets/build/vat.png" if is_vat else "res://assets/build/well.png"
+	var tint: Color = Config.team(team).color.lightened(0.45)
+	var s := 2.1 if is_vat else 1.6  # 64px 素材缩放到建筑体量
+	setup_static(path, tint, s)
 	radius = o.r  # 碰撞半径保持逻辑值
 
 

@@ -38,18 +38,26 @@ var buff := {
 var sprite: Sprite2D
 var hpbar_bg: ColorRect
 var hpbar_fg: ColorRect
-var team_ring: Node2D   # 占位视觉（正式素材到位后替换为贴图动画）
+var shadow: Node2D        # 脚下椭圆阴影（每帧重绘）
+var tex_move: Array = []  # 贴图动画：[dir][frame] -> Texture2D（dir: 0下 1右 2上 3左）
+var tex_idle: Array = []
+var tex_attack: Array = []
+var tex_death: Array = []
+var anim_t := 0.0
+var anim_f := 0
+var atk_anim_t := 0.0
+var last_pos := Vector2.ZERO
 
 
 func _ready() -> void:
 	z_index = 10
-	_build_placeholder_visual()
+	_build_visual()
 
 
-func _build_placeholder_visual() -> void:
-	# 临时视觉：队伍色圆底 + 英雄色身体 + 血条。正式美术素材将替换此处。
-	team_ring = Node2D.new()
-	add_child(team_ring)
+func _build_visual() -> void:
+	shadow = Node2D.new()
+	shadow.set_script(preload("res://scripts/unit_shadow.gd"))
+	add_child(shadow)
 	sprite = Sprite2D.new()
 	add_child(sprite)
 	hpbar_bg = ColorRect.new()
@@ -68,72 +76,129 @@ func _build_placeholder_visual() -> void:
 	add_child(hpbar_fg)
 
 
-func setup_visual(body_color: Color, r: float) -> void:
-	var size := int(r * 2)
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var cx := r - 0.5
-	for y in range(size):
-		for x in range(size):
-			var px := float(x) - cx
-			var py := float(y) - cx
-			var d: float = Vector2(px, py).length()
-			var c := Color(0, 0, 0, 0)
-			match kind:
-				"creep":
-					# 菱形小兵
-					if absf(px) + absf(py) < r:
-						c = body_color.darkened(clamp((d / r) * 0.5, 0, 0.5))
-						if absf(px) + absf(py) > r - 1.6:
-							c = body_color.darkened(0.7)
-				"bld":
-					if is_vat:
-						# 糖罐：圆肚 + 窄颈 + 金盖
-						var jar := pow(px / (r * 0.80), 2) + pow((py - r * 0.12) / (r * 0.78), 2) < 1.0
-						var neck := absf(px) < r * 0.34 and py < -r * 0.52 and py >= -r * 0.78
-						var lid := absf(px) < r * 0.46 and py >= -r * 0.98 and py < -r * 0.78
-						if jar or neck:
-							c = body_color.darkened(clamp((absf(py) / r) * 0.45, 0, 0.45))
-						elif lid:
-							c = Color(0.82, 0.62, 0.28).darkened(clamp((absf(px) / r), 0, 0.4))
-						if jar and pow(px / (r * 0.66), 2) + pow((py - r * 0.12) / (r * 0.64), 2) >= 1.0:
-							c = c.darkened(0.5)  # 罐壁描边
-						if jar and px < -r * 0.2 and px > -r * 0.5 and absf(py - r * 0.1) < r * 0.3:
-							c = c.lightened(0.28)  # 高光
-					else:
-						# 糖井：石塔 + 垛口
-						var tower := absf(px) < r * 0.62 and py > -r * 0.55 and py < r * 0.95
-						var topw := absf(px) < r * 0.8 and py >= -r * 0.9 and py < -r * 0.55
-						var cren := topw and (absf(fposmod(px + r * 0.8, r * 0.64)) > r * 0.32 or absf(px) > r * 0.62)
-						if tower or cren:
-							c = body_color.darkened(clamp((absf(py) / r) * 0.35, 0, 0.35))
-							if absf(px) > r * 0.52 and py > -r * 0.55:
-								c = c.darkened(0.45)
-							if cren and absf(fposmod(px + r * 0.8, r * 0.64)) <= r * 0.42 and absf(px) <= r * 0.62:
-								c = c.lightened(0.18)
-				"rosh":
-					# 巨兽：圆体 + 锯齿轮廓
-					var jag := r * (0.94 + 0.08 * cos(atan2(py, px) * 9.0))
-					if d < jag:
-						c = body_color.darkened(clamp((d / r) * 0.5, 0, 0.5))
-						if d > jag - 2.2:
-							c = Color(0.1, 0.05, 0.05)
-				_:
-					# 英雄：圆体 + 描边
-					if d < r:
-						c = body_color.darkened(clamp((d / r) * 0.45, 0, 0.45))
-						if d > r - 2.0:
-							c = body_color.darkened(0.65)
-						if d < r * 0.45 and py < 0:
-							c = c.lightened(0.22)
-			if c.a > 0:
-				img.set_pixel(x, y, c)
-	sprite.texture = ImageTexture.create_from_image(img)
+# ---------- 贴图视觉（Kenney CC0 素材，序列帧动画） ----------
+var visual_top := 0.0  # 视觉顶端（节点空间），血条贴它上方
+
+
+func _align_sprite() -> void:
+	# 脚底对齐阴影：贴图底边放在局部 y = r*0.55，血条移到贴图头顶
+	var tex: Texture2D = sprite.texture
+	var sy: float = sprite.scale.y
+	var bottom := radius * 0.55
+	if tex == null:
+		visual_top = -radius - 18
+	else:
+		var tex_h := float(tex.get_height())
+		sprite.offset = Vector2(0.0, bottom - tex_h * sy * 0.5)
+		visual_top = bottom - tex_h * sy
+	hpbar_bg.offset_top = visual_top - 16
+	hpbar_bg.offset_bottom = visual_top - 10
+	hpbar_fg.offset_top = visual_top - 15
+	hpbar_fg.offset_bottom = visual_top - 11
+
+
+func setup_textures(move: Array, idle: Array, attack: Array, death: Array, tint: Color) -> void:
+	# move/idle/attack/death: 长度 4 的数组（0下 1右 2上 3左），元素为路径字符串数组
+	tex_move = _pack_dirs(move)
+	tex_idle = _pack_dirs(idle)
+	tex_attack = _pack_dirs(attack)
+	tex_death = _pack_dirs(death)
+	if tint.a > 0:
+		sprite.modulate = tint
+	if tex_idle.size() > 0 and tex_idle[0].size() > 0:
+		sprite.texture = tex_idle[0][0]
+	elif tex_move.size() > 0 and tex_move[0].size() > 0:
+		sprite.texture = tex_move[0][0]
+	_align_sprite()
+	last_pos = global_position
 	_refresh_hpbar()
 
 
-func _process(_dt: float) -> void:
+func setup_static(path: String, tint: Color, sprite_scale: float) -> void:
+	sprite.texture = load(path)
+	if tint.a > 0:
+		sprite.modulate = tint
+	sprite.scale = Vector2(sprite_scale, sprite_scale)
+	_align_sprite()
 	_refresh_hpbar()
+
+
+func _pack_dirs(dirs: Array) -> Array:
+	var out: Array = []
+	if dirs.is_empty():
+		return out
+	for d in dirs:
+		var frames: Array = []
+		for p in d:
+			frames.append(load(p))
+		out.append(frames)
+	return out
+
+
+func play_death() -> void:
+	if not tex_death.is_empty() and tex_death[0].size() > 0:
+		death_t = 0.001
+		vdir = 1
+	else:
+		visible = false
+
+
+var death_t := -1.0
+
+
+func _process(dt: float) -> void:
+	_refresh_hpbar()
+	if shadow != null:
+		shadow.queue_redraw()
+	_anim(dt)
+
+
+var vdir := 1
+var prev_cd_atk := 0.0
+
+
+func _anim(dt: float) -> void:
+	if death_t >= 0.0:
+		death_t += dt
+		var fr: Array = tex_death[0]
+		var i := mini(int(death_t * 9.0), fr.size() - 1)
+		sprite.texture = fr[i]
+		if death_t > float(fr.size()) / 9.0 + 0.15:
+			visible = false
+			death_t = -1.0
+		return
+	# 普攻触发：cd.atk 被重置时插播攻击帧
+	if cd.atk > prev_cd_atk + 0.001 and not tex_attack.is_empty():
+		atk_anim_t = 0.26
+	prev_cd_atk = cd.atk
+	var moving := global_position.distance_to(last_pos) > 0.6
+	var dir := _facing_dir()
+	if atk_anim_t > 0.0:
+		atk_anim_t -= dt
+		if tex_attack.size() > dir and tex_attack[dir].size() > 0:
+			sprite.texture = tex_attack[dir][0]
+			return
+	if tex_move.size() == 0 or tex_move[dir].size() == 0:
+		return
+	if moving:
+		anim_t += dt
+		var frames: Array = tex_move[dir]
+		sprite.texture = frames[int(anim_t * 8.0) % frames.size()]
+	else:
+		anim_t = 0.0
+		if tex_idle.size() > dir and tex_idle[dir].size() > 0:
+			sprite.texture = tex_idle[dir][0]
+
+
+func _facing_dir() -> int:
+	var delta := global_position - last_pos
+	if delta.length() > 0.6:
+		if absf(delta.x) >= absf(delta.y):
+			vdir = 1 if delta.x >= 0 else 3
+		else:
+			vdir = 0 if delta.y >= 0 else 2
+		last_pos = global_position
+	return vdir
 
 
 func _refresh_hpbar() -> void:

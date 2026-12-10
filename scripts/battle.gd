@@ -13,15 +13,7 @@ func _ready() -> void:
 	# 地面
 	ground = preload("res://scripts/ground.gd").new()
 	add_child(ground)
-	# 世界边界墙（视觉）
-	for w in Config.MAP.walls:
-		var rect := ColorRect.new()
-		rect.color = Color8(0x18, 0x20, 0x18)
-		var half: Vector2 = w.size * 0.5
-		rect.position = w.pos - half
-		rect.size = w.size
-		rect.z_index = 5
-		add_child(rect)
+	# 岩石障碍已烘焙进地面贴图，仅保留逻辑碰撞
 	# 特效层（糖果 + 环 + 飘字）
 	fx_layer = preload("res://scripts/fx.gd").new()
 	add_child(fx_layer)

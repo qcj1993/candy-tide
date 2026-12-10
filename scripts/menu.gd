@@ -49,8 +49,12 @@ func _ready() -> void:
 	for h in Config.HEROES:
 		var b := Button.new()
 		b.text = "%s\n%s" % [h.name, h.role]
-		b.custom_minimum_size = Vector2(210, 92)
+		b.custom_minimum_size = Vector2(210, 120)
 		b.add_theme_font_size_override("font_size", 19)
+		b.add_theme_constant_override("icon_max_width", 72)
+		b.icon = load("res://assets/heroes/%s/idle_d.png" % h.id)
+		b.expand_icon = false
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.modulate = h.color.lightened(0.25)
 		b.pressed.connect(_select.bind(h.id))
 		grid.add_child(b)

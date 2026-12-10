@@ -229,7 +229,7 @@ func kill_unit(u, src) -> void:
 					_fly_candy(u.position, src, u.candy_drop)
 					src.gold += 30
 					src.gain_xp(26)
-			u.visible = false
+			u.play_death()
 		"bld":
 			_shake(14)
 			var foe: int = 1 - u.team

@@ -8,16 +8,7 @@ var candy_tex: Texture2D
 
 func _ready() -> void:
 	z_index = 30
-	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for yy in range(18):
-		for xx in range(18):
-			var d := Vector2(xx - 8.5, yy - 8.5).length()
-			if d < 7.5:
-				img.set_pixel(xx, yy, Color("#ffd76b").lightened(-clampf((d / 7.5) * 0.5, 0, 0.5)))
-			elif d < 8.8:
-				img.set_pixel(xx, yy, Color(1, 1, 1, 0.85))
-	candy_tex = ImageTexture.create_from_image(img)
+	candy_tex = load("res://assets/build/gold.png")  # 金币堆贴图（Kenney CC0）
 
 
 func spawn_ring(p: Vector2, r: float, color: Color) -> void:
@@ -49,7 +40,7 @@ func _draw() -> void:
 	# 糖果
 	for c in Game.candies:
 		var alpha := clampf(c.t / 4.0, 0.25, 1.0)
-		draw_texture_rect(candy_tex, Rect2(c.pos - Vector2(9, 9), Vector2(18, 18)), false, Color(1, 1, 1, alpha))
+		draw_texture_rect(candy_tex, Rect2(c.pos - Vector2(13, 13), Vector2(26, 26)), false, Color(1, 1, 1, alpha))
 	# 环 / 爆炸
 	for r in rings:
 		var k: float = r.t / r.t0

@@ -25,6 +25,20 @@ func setup(x: Vector2, round_i: int) -> void:
 	spd_base = 205.0
 	atk_range = 210.0
 	hp = max_hp
-	scale = Vector2(2.2, 2.2)
-	setup_visual(Color8(0xb8, 0x5a, 0x7a), radius / scale.x)
+	scale = Vector2(1.8, 1.8)
+	var d := "res://assets/rosh/"
+	var move: Array = []
+	var idle: Array = []
+	var death: Array = []
+	for suf in ["w", "w", "w", "wl"]:  # 0下 1右 2上 3左
+		var mf: Array = []
+		for i in range(6):
+			mf.append(d + "%s%d.png" % [suf, i])
+		move.append(mf)
+		idle.append([d + "%s0.png" % suf])
+	var df: Array = []
+	for i in range(3):
+		df.append(d + "die%d.png" % i)
+	death.append(df)
+	setup_textures(move, idle, [], death, Color(1, 1, 1, 0))
 	radius = 46.0
