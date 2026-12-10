@@ -46,10 +46,11 @@ jobs:
 
       - name: 编译 + ad-hoc 签名 + 打包 ipa
         run: |
+          set -o pipefail
           cd ios_out
           xcodebuild -project CandyTide.xcodeproj -list
           xcodebuild -project CandyTide.xcodeproj \
-            -scheme "CandyTide iOS" \
+            -scheme "CandyTide" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
