@@ -5,7 +5,7 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -13,12 +13,17 @@ jobs:
         run: |
           curl -sLo godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip
           unzip -q godot.zip
-          mv "Godot.app/Contents/MacOS/Godot" godot
-          chmod +x godot
-          # Apple Silicon 上签名异常的二进制会被直接 SIGKILL，补一个 ad-hoc 签名
-          codesign --remove-signature godot 2>/dev/null || true
-          codesign --force --sign - godot
-          ./godot --version
+          chmod +x "Godot.app/Contents/MacOS/Godot"
+          # 优先在 bundle 内直接跑（保持官方签名完整）；若被系统 SIGKILL 则拆出来补 ad-hoc 签名再试
+          if ./Godot.app/Contents/MacOS/Godot --version; then
+            ln -sf "Godot.app/Contents/MacOS/Godot" godot
+          else
+            echo "bundle 内运行失败，重新签名后重试"
+            codesign --remove-signature -v "Godot.app" 2>/dev/null || true
+            codesign --force --deep --sign - "Godot.app"
+            ./Godot.app/Contents/MacOS/Godot --version
+            ln -sf "Godot.app/Contents/MacOS/Godot" godot
+          fi
 
       - name: 下载导出模板
         run: |
