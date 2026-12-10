@@ -598,7 +598,17 @@ func basic_attack(a, t) -> void:
 	a.cd.atk = Config.ATK_CD
 	var dmg: float = a.dmg_now() * U.randf_range(0.9, 1.1)
 	t.take(dmg, a)
-	if a.is_player if "is_player" in a else false:
+	# 可读性：与玩家相关的普攻给飘字 + 阵营色弹道线
+	var a_team: int = a.team if a.team >= 0 else -1
+	var mine: bool = ("is_player" in a) and a.is_player
+	var involves_player: bool = mine or t == Game.player
+	var side_involved: bool = a_team == player_team() or t.team == player_team()
+	if involves_player or side_involved:
+		var col: Color = Config.team(a_team).color.lightened(0.3) if a_team >= 0 else Color("#e8dfc0")
+		fx_text(t.position + Vector2(U.randf_range(-12, 12), -46), str(roundi(dmg)), col)
+		if a.atk_range > 170:
+			fx_line(a.position + Vector2(0, -16), t.position + Vector2(0, -16), col, 0.15, 2.5)
+	if mine:
 		fx_ring(t.position, 26, Color.WHITE)
 
 
@@ -713,6 +723,11 @@ func fx_ring(p: Vector2, r: float, color: Color) -> void:
 func fx_boom(p: Vector2, r: float, color: Color) -> void:
 	if fx_root != null:
 		fx_root.spawn_boom(p, r, color)
+
+
+func fx_line(a: Vector2, b: Vector2, color: Color, life := 0.16, w := 2.5) -> void:
+	if fx_root != null:
+		fx_root.spawn_line(a, b, color, life, w)
 
 
 func fx_text(p: Vector2, text: String, color: Color) -> void:

@@ -61,10 +61,12 @@ func _ready() -> void:
 	var keys := ["q", "w", "e", "r"]
 	for i in range(4):
 		var b := _make_btn(keys[i].to_upper(), 74)
+		b.add_theme_font_size_override("font_size", 15)
 		b.position = Vector2(vs.x - 190 + (i % 2) * 84, vs.y - 170 + (i / 2) * 84)
 		b.pressed.connect(func(): battle.cast_or_aim(keys[i]))
 		add_child(b)
 		skill_btns[keys[i]] = b
+	_build_skill_info(vs)
 	var acts := {"dep": "交罐", "feed": "喂山", "hand": "传球", "tp": "回城", "item": "闪现"}
 	var ai := 0
 	for k in acts:
@@ -124,6 +126,46 @@ func _make_btn(text: String, size: float) -> Button:
 	b.custom_minimum_size = Vector2(size, size)
 	b.add_theme_font_size_override("font_size", int(size * 0.36))
 	return b
+
+
+# ---------- 技能说明面板 ----------
+var skill_panel: PanelContainer
+var skill_rows := {}
+var skill_toggle: Button
+var _cur_hero_id := ""
+
+
+func _build_skill_info(vs: Vector2) -> void:
+	skill_panel = PanelContainer.new()
+	skill_panel.visible = false
+	skill_panel.position = Vector2(vs.x - 470, vs.y - 410)
+	add_child(skill_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	skill_panel.add_child(vb)
+	for k in ["q", "w", "e", "r"]:
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 15)
+		l.custom_minimum_size = Vector2(440, 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vb.add_child(l)
+		skill_rows[k] = l
+	skill_toggle = _make_btn("说明", 52)
+	skill_toggle.position = Vector2(vs.x - 274, vs.y - 196)
+	skill_toggle.pressed.connect(func(): skill_panel.visible = not skill_panel.visible)
+	add_child(skill_toggle)
+
+
+func _refresh_skill_texts(p) -> void:
+	if p == null or p.def.is_empty():
+		return
+	if p.hero_id != _cur_hero_id:
+		_cur_hero_id = p.hero_id
+		for k in ["q", "w", "e", "r"]:
+			var sd: Dictionary = p.def[k]
+			(skill_rows[k] as Label).text = "[%s] %s：%s" % [k.to_upper(), sd.name, Config.skill_desc(sd)]
+			(skill_rows[k] as Label).add_theme_color_override("font_color",
+				Color("#ffd76b") if k == "r" else Color("#cfe3cf"))
 
 
 # ---------- 商店 ----------
@@ -227,15 +269,19 @@ func _process(_dt: float) -> void:
 			Game.teams[1].candy if Game.teams.size() == 2 else 0]
 		time_label.text = "第%d轮 %d:%02d" % [Game.round_i, maxi(0, int(Game.t)) / 60, maxi(0, int(Game.t)) % 60]  # 整数除法是有意的分钟数
 		candy_label.text = "我持糖 %d" % p.candy
-	# 技能冷却显示
+	# 技能冷却显示（带技能名）
+	_refresh_skill_texts(p)
 	for k in skill_btns:
 		var b: Button = skill_btns[k]
 		var cdv: float = p.cd[k] if p != null else 0.0
 		b.modulate = Color(1, 1, 1, 1) if cdv <= 0 else Color(0.5, 0.5, 0.5, 0.8)
+		var sname: String = ""
+		if p != null and not p.def.is_empty() and k in p.def:
+			sname = p.def[k].name
 		if cdv > 0:
-			b.text = "%s\n%d" % [k.to_upper(), ceili(cdv)]
+			b.text = "%s\n%s\n%d" % [k.to_upper(), sname, ceili(cdv)]
 		else:
-			b.text = k.to_upper()
+			b.text = "%s\n%s" % [k.to_upper(), sname]
 	# 摇杆视觉刷新
 	joy_visual.visible = joy_id != -1
 	if joy_id != -1:

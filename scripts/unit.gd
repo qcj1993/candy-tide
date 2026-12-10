@@ -38,6 +38,8 @@ var buff := {
 var sprite: Sprite2D
 var hpbar_bg: ColorRect
 var hpbar_fg: ColorRect
+var mpbar_bg: ColorRect
+var mpbar_fg: ColorRect
 var shadow: Node2D        # 脚下椭圆阴影（每帧重绘）
 var tex_move: Array = []  # 贴图动画：[dir][frame] -> Texture2D（dir: 0下 1右 2上 3左）
 var tex_idle: Array = []
@@ -47,6 +49,10 @@ var anim_t := 0.0
 var anim_f := 0
 var atk_anim_t := 0.0
 var last_pos := Vector2.ZERO
+var base_mod := Color(1, 1, 1, 1)   # 基准 modulate（受击闪色后需还原）
+var base_scale := Vector2.ONE       # 基准 sprite 缩放
+var hit_t := 0.0                    # 受击闪红计时
+const HIT_FLASH := 0.16
 
 
 func _ready() -> void:
@@ -74,6 +80,13 @@ func _build_visual() -> void:
 	hpbar_fg.offset_right = 23
 	hpbar_fg.offset_bottom = -radius - 13
 	add_child(hpbar_fg)
+	# 蓝条（仅英雄显示，_ready 时属性未注入故始终创建）
+	mpbar_bg = ColorRect.new()
+	mpbar_bg.color = Color(0.05, 0.05, 0.08, 0.8)
+	add_child(mpbar_bg)
+	mpbar_fg = ColorRect.new()
+	mpbar_fg.color = Color(0.35, 0.55, 0.95)
+	add_child(mpbar_fg)
 
 
 # ---------- 贴图视觉（Kenney CC0 素材，序列帧动画） ----------
@@ -95,6 +108,18 @@ func _align_sprite() -> void:
 	hpbar_bg.offset_bottom = visual_top - 10
 	hpbar_fg.offset_top = visual_top - 15
 	hpbar_fg.offset_bottom = visual_top - 11
+	if mpbar_bg != null:
+		var show_mp := mana_base > 0
+		mpbar_bg.visible = show_mp
+		mpbar_fg.visible = show_mp
+		mpbar_bg.offset_left = -24
+		mpbar_bg.offset_right = 24
+		mpbar_bg.offset_top = visual_top - 9
+		mpbar_bg.offset_bottom = visual_top - 5
+		mpbar_fg.offset_left = -23
+		mpbar_fg.offset_right = -23 + 46.0 * clampf(mana / maxf(mana_base, 1.0), 0, 1)
+		mpbar_fg.offset_top = visual_top - 8
+		mpbar_fg.offset_bottom = visual_top - 6
 
 
 func setup_textures(move: Array, idle: Array, attack: Array, death: Array, tint: Color) -> void:
@@ -105,10 +130,12 @@ func setup_textures(move: Array, idle: Array, attack: Array, death: Array, tint:
 	tex_death = _pack_dirs(death)
 	if tint.a > 0:
 		sprite.modulate = tint
+	base_mod = sprite.modulate
 	if tex_idle.size() > 0 and tex_idle[0].size() > 0:
 		sprite.texture = tex_idle[0][0]
 	elif tex_move.size() > 0 and tex_move[0].size() > 0:
 		sprite.texture = tex_move[0][0]
+	base_scale = sprite.scale
 	_align_sprite()
 	last_pos = global_position
 	_refresh_hpbar()
@@ -118,9 +145,33 @@ func setup_static(path: String, tint: Color, sprite_scale: float) -> void:
 	sprite.texture = load(path)
 	if tint.a > 0:
 		sprite.modulate = tint
+	base_mod = sprite.modulate
 	sprite.scale = Vector2(sprite_scale, sprite_scale)
+	base_scale = sprite.scale
 	_align_sprite()
 	_refresh_hpbar()
+
+
+func visual_top_abs() -> float:
+	# 视觉顶端到单位原点的距离（世界坐标，正值）
+	return global_position.y - to_global(Vector2(0, visual_top)).y
+
+
+func flash_hit() -> void:
+	hit_t = HIT_FLASH
+
+
+func _hit_visual(dt: float) -> void:
+	if hit_t <= 0.0:
+		return
+	hit_t -= dt
+	var k := clampf(hit_t / HIT_FLASH, 0.0, 1.0)
+	sprite.modulate = base_mod * Color(1.0 + k, 1.0 - k * 0.55, 1.0 - k * 0.55)
+	var s := 1.0 + 0.12 * k
+	sprite.scale = base_scale * s
+	if hit_t <= 0.0:
+		sprite.modulate = base_mod
+		sprite.scale = base_scale
 
 
 func _pack_dirs(dirs: Array) -> Array:
@@ -150,6 +201,7 @@ func _process(dt: float) -> void:
 	_refresh_hpbar()
 	if shadow != null:
 		shadow.queue_redraw()
+	_hit_visual(dt)
 	_anim(dt)
 
 
@@ -204,6 +256,8 @@ func _facing_dir() -> int:
 func _refresh_hpbar() -> void:
 	if hpbar_fg == null:
 		return
+	if mpbar_fg != null and mana_base > 0:
+		mpbar_fg.offset_right = -23 + 46.0 * clampf(mana / maxf(mana_base, 1.0), 0, 1)
 	var ratio := clampf(hp / max_hp_now(), 0, 1)
 	hpbar_fg.offset_right = -23 + 46.0 * ratio
 	if team == Game.player_team():
@@ -271,6 +325,7 @@ func tick(dt: float) -> void:
 func take(dmg: float, src) -> float:
 	if dead:
 		return 0.0
+	flash_hit()
 	var d: float = dmg * (1.0 - buff.dr)
 	if buff.shield > 0:
 		var a := minf(buff.shield, d)

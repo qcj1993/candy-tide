@@ -182,6 +182,55 @@ var ITEMS := [
 ]
 
 
+# 技能说明文案（供菜单/HUD 悬浮说明使用）
+func skill_desc(sd: Dictionary) -> String:
+	match sd.get("type", ""):
+		"blink":
+			return "朝目标方向闪现，最远 %d 距离" % int(sd.dist)
+		"shot":
+			return "射出直线弹道箭矢，%d 伤害，射程 %d" % [int(sd.dmg), int(sd.range)]
+		"strike":
+			return "瞬击 %d 范围内目标，%d 伤害" % [int(sd.range), int(sd.dmg)] \
+				+ ("，并眩晕 0.5 秒" if sd.get("burst", false) else "")
+		"bash":
+			return "重击 %d 范围内目标，%d 伤害 + 眩晕 1.2 秒并击退" % [int(sd.range), int(sd.dmg)]
+		"aoe":
+			var s := "范围爆炸（半径 %d），%d 伤害" % [int(sd.radius), int(sd.dmg)]
+			if sd.get("stun", 0) > 0:
+				s += " + 眩晕 %.1f 秒" % sd.stun
+			return s
+		"silence":
+			return "范围沉默 %.1f 秒（半径 %d），%d 伤害" % [sd.dur, int(sd.radius), int(sd.dmg)]
+		"slow":
+			return "范围内敌人减速 45%% 持续 %.1f 秒，%d 伤害" % [sd.dur, int(sd.radius), int(sd.dmg)]
+		"shield":
+			var s := "获得 %d 点护盾，持续 %.0f 秒" % [int(sd.amount), sd.dur]
+			if sd.get("dr", 0) > 0:
+				s += "，减伤 %d%%" % int(sd.dr * 100)
+			return s
+		"heal":
+			var s := "治疗圈内友军 %d 点（半径 %d）" % [int(sd.amount), int(sd.radius)]
+			if sd.get("tp", false):
+				s += "，并将他们传送回城"
+			return s
+		"invis":
+			return "进入隐身 %.1f 秒，攻击或受伤现形" % sd.dur
+		"magnet":
+			return "吸取半径 %d 内所有糖果飞向自己" % int(sd.radius)
+		"haste":
+			var s := "移速 +%d%% 持续 %.0f 秒" % [int(sd.get("spd", 0) * 100), sd.dur]
+			if sd.get("dr", 0) > 0:
+				s += "，减伤 %d%%" % int(sd.dr * 100)
+			if sd.get("sight", false):
+				s += "，同时获得真视（看破隐身）"
+			return s
+	return ""
+
+
+func skill_line(sd: Dictionary) -> String:
+	return "%s · CD %.0fs · 蓝 %d" % [skill_desc(sd), sd.cd, sd.mana]
+
+
 func hero_by_id(id: String) -> Dictionary:
 	for h in HEROES:
 		if h["id"] == id:

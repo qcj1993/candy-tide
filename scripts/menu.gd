@@ -7,6 +7,7 @@ var diff := 1.0
 var hero_btns := {}
 var diff_btns := {}
 var desc_label: Label
+var skills_label: Label
 
 
 func _ready() -> void:
@@ -49,9 +50,9 @@ func _ready() -> void:
 	for h in Config.HEROES:
 		var b := Button.new()
 		b.text = "%s\n%s" % [h.name, h.role]
-		b.custom_minimum_size = Vector2(210, 120)
-		b.add_theme_font_size_override("font_size", 19)
-		b.add_theme_constant_override("icon_max_width", 72)
+		b.custom_minimum_size = Vector2(210, 100)
+		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_constant_override("icon_max_width", 52)
 		b.icon = load("res://assets/heroes/%s/idle_d.png" % h.id)
 		b.expand_icon = false
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -65,6 +66,13 @@ func _ready() -> void:
 	desc_label.add_theme_color_override("font_color", Color("#cfe3cf"))
 	desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(desc_label)
+
+	skills_label = Label.new()
+	skills_label.add_theme_font_size_override("font_size", 15)
+	skills_label.add_theme_color_override("font_color", Color("#9db8a8"))
+	skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(skills_label)
 
 	# 难度
 	var dr := HBoxContainer.new()
@@ -100,6 +108,11 @@ func _select(id: String) -> void:
 		b.modulate = (Config.hero_by_id(k).color.lightened(0.25)) if k == id else Color(0.55, 0.55, 0.55, 0.75)
 	var h := Config.hero_by_id(id)
 	desc_label.text = "%s — %s" % [h.name, h.desc]
+	var lines: Array[String] = []
+	for key in ["q", "w", "e", "r"]:
+		var sd: Dictionary = h[key]
+		lines.append("[%s] %s：%s" % [key.to_upper(), sd.name, Config.skill_desc(sd)])
+	skills_label.text = "\n".join(lines)
 
 
 func _set_diff(k: String) -> void:

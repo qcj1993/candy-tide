@@ -10,8 +10,8 @@ var home := Vector2.ZERO
 var hero_id := ""
 
 
-func setup(def: Dictionary, p_team: int, spawn: Vector2, player: bool) -> void:
-	def = def
+func setup(hdef: Dictionary, p_team: int, spawn: Vector2, player: bool) -> void:
+	def = hdef
 	hero_id = def.id
 	kind = "hero"
 	team = p_team
