@@ -41,6 +41,11 @@ func _process(dt: float) -> void:
 			U.resolve_walls(p)
 			if absf(mv.x) > 0.05:
 				p.face = 1.0 if mv.x >= 0 else -1.0
+		# 自动普攻（Dota 式）：射程内有敌兵/BOSS 就自动开火，走位即是风筝
+		if p.buff.stun <= 0 and p.buff.silence <= 0:
+			var aa = _auto_attack_target(p)
+			if aa != null:
+				Game.basic_attack(p, aa)
 	# 镜头跟随 + 震屏
 	Game.cam = Game.cam.lerp(p.position if p else Game.cam, 1.0 - pow(0.0016, dt))
 	var shake_off := Vector2.ZERO
@@ -49,21 +54,105 @@ func _process(dt: float) -> void:
 	cam.position = Game.cam + shake_off
 
 
+func _auto_attack_target(p):
+	# 自动普攻索敌：最近敌兵优先，BOSS 其次；野怪不自动打（避免抢自家打野节奏）
+	var best = null
+	var bd := 1e18
+	var ar: float = p.atk_range_now()
+	for e in Game.creeps:
+		if e.dead or e.neutral or not is_instance_valid(e):
+			continue
+		var d := U.d2(e.position.x, e.position.y, p.position.x, p.position.y)
+		if d < pow(ar + e.radius, 2) and d < bd:
+			bd = d
+			best = e
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+		var e = Game.roshan
+		var d := U.d2(e.position.x, e.position.y, p.position.x, p.position.y)
+		if d < pow(ar + e.radius, 2) and d < bd:
+			best = e
+	return best
+
+
 # ---------- HUD 调用 ----------
 func cast_or_aim(key: String) -> void:
 	var p = Game.player
 	if p == null or p.dead:
 		return
 	var def: Dictionary = p.def.get(key, {})
-	var tgt_pos: Vector2 = p.position
 	var tgt = _nearest_target(p)
-	if def.get("type", "") in ["shield", "invis", "haste"]:
-		tgt_pos = p.position
-	elif def.get("type", "") == "heal" and tgt == null:
-		tgt_pos = p.position
-	elif tgt != null:
-		tgt_pos = tgt.position
+	var tgt_pos: Vector2 = p.position
+	match def.get("type", ""):
+		"shield", "invis", "haste", "magnet":
+			tgt_pos = p.position
+		"heal":
+			# 以最残血友军为中心（没受伤友军就放脚下）
+			var worst = null
+			var wr := 2.0
+			for a in Game.heroes:
+				if a.team != p.team or a.dead:
+					continue
+				var r: float = a.hp / maxf(a.max_hp_now(), 1.0)
+				if r < wr and r < 0.85:
+					wr = r
+					worst = a
+			tgt_pos = worst.position if worst != null else p.position
+		"blink":
+			# 朝目标（或面朝方向）位移，永不原地空闪
+			if tgt != null and U.dist(p, tgt) > p.atk_range * 0.8:
+				tgt_pos = tgt.position
+			else:
+				tgt_pos = p.position + Vector2.RIGHT * p.face * 300.0
+		"shot":
+			# 弹道预判：朝目标预计位置射击
+			if tgt != null:
+				tgt_pos = _lead_position(p, tgt, def.get("speed", 900.0))
+			elif tgt == null:
+				tgt_pos = p.position + Vector2.RIGHT * p.face * def.get("range", 600.0) * 0.6
+		"aoe", "silence", "slow":
+			# 群伤技自动找“人堆”：敌兵最密集处（在合理射程内）
+			var spot = _densest_spot(p, def.get("radius", 260.0))
+			tgt_pos = spot if spot != Vector2.INF else (tgt.position if tgt != null else p.position)
+		"strike", "bash":
+			if tgt != null:
+				tgt_pos = tgt.position
 	Skills.cast_skill(p, key, tgt_pos)
+
+
+func _lead_position(p, tgt, speed: float) -> Vector2:
+	# 简易弹道预判：按目标移速与飞行时间外推（敌兵沿行进方向）
+	var tv := Vector2.ZERO
+	if tgt is Creep and not tgt.neutral:
+		var lane: Array = Config.LANES[tgt.lane]
+		if tgt.wp < lane.size():
+			tv = (lane[tgt.wp] - tgt.position).normalized() * tgt.spd() * 0.5
+	var t: float = p.position.distance_to(tgt.position) / maxf(speed, 1.0)
+	return tgt.position + tv * t
+
+
+func _densest_spot(p, radius: float) -> Vector2:
+	# 以每个敌兵为圆心数圈内敌兵，取最密处；距离超过施法可用范围则忽略
+	var best := Vector2.INF
+	var best_n := 0
+	var best_d := 1e18
+	var reach: float = p.atk_range_now() + radius + 80.0
+	for e in Game.creeps:
+		if e.dead or e.neutral:
+			continue
+		var d := U.dist(p, e)
+		if d > reach:
+			continue
+		var n := 0
+		for e2 in Game.creeps:
+			if e2.dead or e2.neutral:
+				continue
+			if U.d2(e2.position.x, e2.position.y, e.position.x, e.position.y) < radius * radius:
+				n += 1
+		if n > best_n or (n == best_n and d < best_d):
+			best_n = n
+			best = e.position
+			best_d = d
+	return best
 
 
 func _nearest_target(p):

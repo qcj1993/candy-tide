@@ -4,6 +4,20 @@ extends RefCounted
 
 
 static func creep_ai(c, dt: float) -> void:
+	# 0) 反击仇恨：被守方英雄/糖塔打过 → 优先反咬打手（被打不还手不合理）
+	if c.aggro != null and is_instance_valid(c.aggro) and not c.aggro.dead and c.aggro_t > 0:
+		var a = c.aggro
+		# 反咬不脱离兵线太远（超过 520 就放弃，回头推线）
+		var lane: Array = Config.LANES[c.lane]
+		var anchor: Vector2 = lane[mini(c.wp, lane.size() - 1)]
+		if U.dist(c, anchor) < 520.0:
+			if U.dist(c, a) > c.atk_range + a.radius:
+				U.move_toward_pos(c, a.position, dt, c.spd())
+				U.resolve_walls(c)
+			Game.basic_attack(c, a)
+			return
+		c.aggro_t = 0.0
+		c.aggro = null
 	# 1) 索敌：守方英雄（近身圈）与糖塔（推进圈内）
 	var tgt = null
 	var bd := 430.0 * 430.0

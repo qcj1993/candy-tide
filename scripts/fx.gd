@@ -88,6 +88,9 @@ func _draw() -> void:
 			continue
 		var name_off: float = -(h.visual_top_abs() + 24.0)  # 相对单位原点的头顶偏移
 		if h.is_player:
+			# 攻击范围圈：让玩家清楚自动普攻能打多远
+			draw_arc(h.position + Vector2(0, h.radius * 0.55), h.atk_range_now(), 0, TAU, 64,
+				Color(1.0, 0.85, 0.35, 0.16), 2.0)
 			draw_arc(h.position + Vector2(0, h.radius * 0.55), h.radius * 1.15, 0, TAU, 32,
 				Color(1.0, 0.85, 0.35, 0.9), 3.0)
 			_name_text(font, h.position + Vector2(-40, name_off - 4), "▼ 你", 17, Color(1.0, 0.87, 0.4, 0.95))

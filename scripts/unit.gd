@@ -27,6 +27,8 @@ var respawn_t := 0.0
 var kills := 0
 var deposited := 0
 var face := 1.0
+var aggro = null          # 反击仇恨目标（creep 专用，基类占位供 take() 通用赋值）
+var aggro_t := 0.0
 
 var cd := {"q": 0.0, "w": 0.0, "e": 0.0, "r": 0.0, "atk": 0.0, "item": 0.0}
 var buff := {
@@ -331,6 +333,10 @@ func is_targetable(by_team: int) -> bool:
 func tick(dt: float) -> void:
 	for k in cd:
 		cd[k] = maxf(0.0, cd[k] - dt)
+	if aggro_t > 0:
+		aggro_t -= dt
+		if aggro_t <= 0:
+			aggro = null
 	for k in ["stun", "silence", "haste", "invis", "mark"]:
 		buff[k] = maxf(0.0, buff[k] - dt)
 	if buff.slow_t > 0:
@@ -352,6 +358,10 @@ func tick(dt: float) -> void:
 func take(dmg: float, src) -> float:
 	if dead:
 		return 0.0
+	# 敌兵被攻击 → 短期反击仇恨（被打不还手不合理）
+	if kind == "creep" and src != null and is_instance_valid(src) and src != self and not get("neutral"):
+		aggro = src
+		aggro_t = 3.0
 	flash_hit()
 	var d: float = dmg * (1.0 - buff.dr)
 	if buff.shield > 0:

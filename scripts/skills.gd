@@ -18,6 +18,18 @@ func cast_skill(h, key: String, target_pos: Vector2) -> bool:
 		if h.is_player:
 			Game.log_msg("魔法不足", Color("#8fd3ff"))
 		return false
+	# 空放保护：瞬击/重击必须有目标；范围技圈内必须有敌人（不扣蓝不转CD）
+	match def.type:
+		"strike", "bash":
+			if _nearest_at(h, target_pos, def.range + 90) == null:
+				if h.is_player:
+					Game.log_msg("范围内没有目标", Color("#aaaaaa"))
+				return false
+		"aoe", "silence", "slow":
+			if not _hostile_near(h, target_pos, def.radius + 60):
+				if h.is_player:
+					Game.log_msg("圈内没有敌人，未施放", Color("#aaaaaa"))
+				return false
 	h.mana -= def.mana
 	h.cd[key] = def.cd * (1.0 if h.is_player else 1.1)
 	h.face = 1.0 if target_pos.x >= h.position.x else -1.0
@@ -68,28 +80,56 @@ func _shot(h, def: Dictionary, target_pos: Vector2) -> void:
 	})
 
 
+func _hostile_near(h, c: Vector2, r: float) -> bool:
+	# 圈内是否存在可命中的敌人（敌兵/野怪/BOSS/敌英雄）——空放保护用
+	for e in Game.heroes:
+		if e.team != h.team and not e.dead and is_instance_valid(e):
+			if U.d2(e.position.x, e.position.y, c.x, c.y) < pow(r + e.radius, 2):
+				return true
+	for e in Game.creeps:
+		if e.dead or not is_instance_valid(e):
+			continue
+		if e.team == h.team:
+			continue
+		if U.d2(e.position.x, e.position.y, c.x, c.y) < pow(r + e.radius, 2):
+			return true
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+		if U.d2(Game.roshan.position.x, Game.roshan.position.y, c.x, c.y) < pow(r + 60.0, 2):
+			return true
+	return false
+
+
 func _nearest_at(h, target_pos: Vector2, r: float):
+	# 索敌优先级：敌兵 > BOSS > 敌英雄；野怪仅在别无目标时兜底（别把技能喂野怪）
 	var best = null
 	var bd := r * r
-	for e in Game.heroes:
-		if e.team == h.team or e.dead or not e.is_targetable(h.team):
+	var neu = null
+	var nd := r * r
+	for e in Game.creeps:
+		if e.dead or not is_instance_valid(e) or e.team == h.team:
 			continue
 		var d := U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y)
-		if d < bd:
+		if e.neutral:
+			if d < nd:
+				nd = d
+				neu = e
+		elif d < bd:
 			bd = d
 			best = e
+	if best == null and Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+		var e = Game.roshan
+		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < (r + 50) * (r + 50):
+			best = e
 	if best == null:
-		for e in Game.creeps:
-			if e.team == h.team or e.dead:
+		for e in Game.heroes:
+			if e.team == h.team or e.dead or not is_instance_valid(e) or not e.is_targetable(h.team):
 				continue
 			var d := U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y)
 			if d < bd:
 				bd = d
 				best = e
-	if best == null and Game.roshan != null and is_instance_valid(Game.roshan):
-		var e = Game.roshan
-		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < (r + 50) * (r + 50):
-			best = e
+	if best == null:
+		best = neu
 	return best
 
 
@@ -124,7 +164,7 @@ func _aoe(h, def: Dictionary, target_pos: Vector2) -> void:
 		Game._shake(10)
 	var dmg_mul: float = h.skill_mul()
 	for e in Game.heroes:
-		if e.team == h.team or e.dead or not e.is_targetable(h.team):
+		if e.team == h.team or e.dead or not is_instance_valid(e) or not e.is_targetable(h.team):
 			continue
 		if U.d2(e.position.x, e.position.y, c.x, c.y) < pow(def.radius + e.radius, 2):
 			var d: float = e.take(def.dmg * (1.0 + (h.level - 1) * 0.03) * dmg_mul, h)
@@ -132,11 +172,13 @@ func _aoe(h, def: Dictionary, target_pos: Vector2) -> void:
 			if def.get("stun", 0) > 0:
 				e.do_stun(def.stun)
 	for c2 in Game.creeps:
-		if c2.team == h.team or c2.dead:
+		if c2.dead or not is_instance_valid(c2) or c2.team == h.team:
 			continue
-		if U.d2(c2.position.x, c2.position.y, c.x, c.y) < pow(def.radius, 2):
+		if U.d2(c2.position.x, c2.position.y, c.x, c.y) < pow(def.radius + c2.radius, 2):
 			c2.take(def.dmg * 0.7 * dmg_mul, h)
-	if Game.roshan != null and is_instance_valid(Game.roshan):
+			if def.get("stun", 0) > 0:
+				c2.do_stun(def.stun)
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
 		var r = Game.roshan
 		if U.d2(r.position.x, r.position.y, c.x, c.y) < pow(def.radius + 50, 2):
 			r.take(def.dmg * dmg_mul, h)
@@ -151,7 +193,14 @@ func _aoe(h, def: Dictionary, target_pos: Vector2) -> void:
 func _silence(h, def: Dictionary, target_pos: Vector2) -> void:
 	Game.fx_ring(target_pos, def.radius, Color("#c58cff"))
 	for e in Game.heroes:
-		if e.team == h.team or e.dead:
+		if e.team == h.team or e.dead or not is_instance_valid(e):
+			continue
+		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
+			e.buff.silence = def.dur
+			e.take(def.dmg * h.skill_mul(), h)
+	# PVE：沉默对敌兵同样生效（精英怪的法术/特殊攻击被打断）
+	for e in Game.creeps:
+		if e.dead or not is_instance_valid(e) or e.team == h.team:
 			continue
 		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
 			e.buff.silence = def.dur
@@ -161,11 +210,21 @@ func _silence(h, def: Dictionary, target_pos: Vector2) -> void:
 func _slow(h, def: Dictionary, target_pos: Vector2) -> void:
 	Game.fx_ring(target_pos, def.radius, Color("#6fd0c0"))
 	for e in Game.heroes:
-		if e.team == h.team or e.dead:
+		if e.team == h.team or e.dead or not is_instance_valid(e):
 			continue
 		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
 			e.do_slow(0.45, def.dur)
 			e.take(def.dmg * h.skill_mul(), h)
+	for e in Game.creeps:
+		if e.dead or not is_instance_valid(e) or e.team == h.team:
+			continue
+		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
+			e.do_slow(0.45, def.dur)
+			e.take(def.dmg * h.skill_mul(), h)
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+		if U.d2(Game.roshan.position.x, Game.roshan.position.y, target_pos.x, target_pos.y) \
+				< pow(def.radius + 60.0, 2):
+			Game.roshan.take(def.dmg * h.skill_mul(), h)
 
 
 func _shield(h, def: Dictionary) -> void:
@@ -230,18 +289,23 @@ func skills_update(dt: float) -> void:
 			s.node.position = s.pos
 		var hit = null
 		for e in Game.heroes:
-			if e.team == s.src.team or e.dead or not e.is_targetable(s.src.team):
+			if e.team == s.src.team or e.dead or not is_instance_valid(e) or not e.is_targetable(s.src.team):
 				continue
 			if U.d2(e.position.x, e.position.y, s.pos.x, s.pos.y) < pow(e.radius + s.r, 2):
 				hit = e
 				break
 		if hit == null:
 			for e in Game.creeps:
-				if e.team == s.src.team or e.dead:
+				# 弹道穿过野怪（别把穿云箭喂打野）
+				if e.dead or not is_instance_valid(e) or e.team == s.src.team or e.neutral:
 					continue
 				if U.d2(e.position.x, e.position.y, s.pos.x, s.pos.y) < pow(e.radius + s.r, 2):
 					hit = e
 					break
+		if hit == null and Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+			var e = Game.roshan
+			if U.d2(e.position.x, e.position.y, s.pos.x, s.pos.y) < pow(e.radius + s.r, 2):
+				hit = e
 		if hit != null:
 			var d: float = hit.take(s.dmg, s.src)
 			Game.fx_text(hit.position + Vector2(0, -46), str(roundi(d)), Color("#ffe9a8"))

@@ -339,6 +339,16 @@ func _process(dt: float) -> void:
 		b.tick(dt)
 		if not paused:
 			_building_ai(b, dt)
+
+	# 单位分离：同场单位圆形推挤，避免敌兵叠成一个点
+	var solids: Array = []
+	for c in creeps:
+		if not c.dead:
+			solids.append(c)
+	for h in heroes:
+		if not h.dead:
+			solids.append(h)
+	U.separate(solids)
 	for c in camps:
 		if not c.alive:
 			c.respawn -= dt
@@ -500,7 +510,10 @@ func _building_ai(b, dt: float) -> void:
 		b.atk_t -= dt
 		if b.atk_t <= 0:
 			b.atk_t = 1.1
-			var dmg: float = b.dmg_base * (1.0 + 0.25 * float(player.up("tower") if player else 0))
+			var tower_lv := 0
+			for h in heroes:
+				tower_lv += h.up("tower")
+			var dmg: float = b.dmg_base * (1.0 + 0.25 * float(tower_lv))
 			tgt.take(dmg, b)
 			if fx_root != null and tgt is Creep and not (tgt as Creep).neutral:
 				fx_line(b.position + Vector2(0, -30), tgt.position + Vector2(0, -16),
@@ -560,6 +573,13 @@ func basic_attack(a, t) -> void:
 		fx_text(t.position + Vector2(U.randf_range(-12, 12), -46), str(roundi(dmg)), col)
 		if a.atk_range > 170:
 			fx_line(a.position + Vector2(0, -16), t.position + Vector2(0, -16), col, 0.15, 2.5)
+		else:
+			# 近战挥砍：短促斜劈线 + 命中点火花
+			var mid: Vector2 = (a.position + t.position) * 0.5
+			var dir: Vector2 = (t.position - a.position).normalized()
+			var perp := Vector2(-dir.y, dir.x) * 14.0
+			fx_line(mid - perp - dir * 10.0, mid + perp + dir * 10.0, col.lightened(0.35), 0.13, 3.5)
+			fx_ring(t.position + Vector2(0, -10), 20, col)
 	if mine:
 		fx_ring(t.position, 26, Color.WHITE)
 

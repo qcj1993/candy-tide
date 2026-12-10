@@ -154,13 +154,22 @@ func _steer(dt: float) -> void:
 	var atk = null
 
 	match goal:
-		"fight", "farm":
+		"fight":
 			atk = _nearest_hostile(h.atk_range + 140)
 			var e = _nearest_hostile(1e9)
 			if e != null:
 				tpos = e.position
 				stop_dist = h.atk_range * (0.82 if h.atk_range > 200 else 0.7)
 			_try_skills(e, D)
+		"farm":
+			# 打野：普攻/技能都要能打到野怪（之前只认敌兵，打野光站着不动）
+			atk = _nearest_attackable(h.atk_range)
+			if atk != null:
+				tpos = atk.position
+				stop_dist = atk.radius + h.atk_range * 0.8
+				_try_skills(atk, D)
+			else:
+				tpos = Vector2(tx, ty)
 		"boss":
 			var r = Game.roshan
 			if r != null and is_instance_valid(r) and not r.dead:
@@ -219,8 +228,6 @@ func _steer(dt: float) -> void:
 func _try_skills(tgt, D: Dictionary) -> void:
 	if tgt == null or (tgt is Object and not is_instance_valid(tgt)) or tgt.dead:
 		return
-	if randf() > D.use:
-		return
 	var d := U.dist(h, tgt)
 	for k in skill_order:
 		var s: Dictionary = h.def.get(k, {})
@@ -228,43 +235,98 @@ func _try_skills(tgt, D: Dictionary) -> void:
 			continue
 		if h.cd[k] > 0 or h.mana < s.mana or h.buff.silence > 0 or h.buff.stun > 0:
 			continue
+		# 小技能有反应概率门槛（模拟走神），大招好了就用（人类玩家也这么干）
+		if k != "r" and randf() > D.use:
+			continue
 		var ok := false
+		var cast_pos: Vector2 = tgt.position
 		match s.type:
 			"blink":
 				ok = d > h.atk_range * 0.9 and d < s.dist * 0.95 and h.hp / h.max_hp_now() > 0.4
 			"shot":
 				ok = d < s.range * 0.9 and d > 160
+				# 预判敌兵行进方向
+				if tgt is Creep and not tgt.neutral:
+					var lane: Array = Config.LANES[tgt.lane]
+					if tgt.wp < lane.size():
+						var mv: Vector2 = (lane[tgt.wp] - tgt.position).normalized()
+						cast_pos = tgt.position + mv * minf(160.0, d * 0.25)
 			"strike", "bash":
 				ok = d < s.range * 0.92
 			"aoe":
-				ok = d < s.radius * 0.85 and _hostiles_near(tgt, 200) >= (2 if k == "r" else 1)
+				var c := _densest_near(tgt, s.radius)
+				ok = U.dist(h, c) <= s.radius + h.atk_range and _hostiles_near(c, s.radius) >= (2 if k == "r" else 1)
+				cast_pos = c
 			"silence":
-				ok = _hostiles_near(tgt, s.radius) >= 2
+				var c2 := _densest_near(tgt, s.radius)
+				ok = _hostiles_near(c2, s.radius) >= 2
+				cast_pos = c2
 			"heal":
-				ok = _allies_hurt() >= (2 if k == "r" else 1)
+				var hurt = _most_hurt_ally()
+				ok = hurt != null and (k == "r" or _allies_hurt() >= 1)
+				if hurt != null:
+					cast_pos = hurt.position
 			"slow":
-				ok = _hostiles_near(tgt, s.radius) >= 1
+				var c3 := _densest_near(tgt, s.radius)
+				ok = _hostiles_near(c3, s.radius) >= (2 if k == "r" else 1)
+				cast_pos = c3
 			"shield":
-				ok = h.hp / h.max_hp_now() < 0.62
+				ok = h.hp / h.max_hp_now() < 0.62 or (tgt is Object and tgt is Roshan and d < 400)
+				cast_pos = h.position
 			"invis":
 				ok = h.hp / h.max_hp_now() > 0.5 and d < 620 and d > 200
+				cast_pos = h.position
 			"magnet":
 				var n := 0
-				for c in Game.candies:
-					if U.d2(c.pos.x, c.pos.y, h.position.x, h.position.y) < pow(s.radius, 2):
+				for c4 in Game.candies:
+					if U.d2(c4.pos.x, c4.pos.y, h.position.x, h.position.y) < pow(s.radius, 2):
 						n += 1
 				ok = n >= 3
+				cast_pos = h.position
 			"haste":
 				ok = d < 620 or h.hp / h.max_hp_now() < 0.5
+				cast_pos = h.position
 		if ok:
-			Skills.cast_skill(h, k, tgt.position)
+			Skills.cast_skill(h, k, cast_pos)
 			return
 
 
+func _densest_near(tgt, r: float) -> Vector2:
+	# 以敌兵为圆心找最密集点（AI 群伤技能不空放）
+	var best: Vector2 = tgt.position
+	var best_n := 1
+	for e in hostiles():
+		if U.dist(e, tgt) > r * 2.2:
+			continue
+		var n := 0
+		for e2 in hostiles():
+			if U.d2(e2.position.x, e2.position.y, e.position.x, e.position.y) < r * r:
+				n += 1
+		if n > best_n:
+			best_n = n
+			best = e.position
+	return best
+
+
+func _most_hurt_ally():
+	var best = null
+	var br := 2.0
+	for a in Game.heroes:
+		if a.team != h.team or a.dead:
+			continue
+		var r: float = a.hp / maxf(a.max_hp_now(), 1.0)
+		if r < br:
+			br = r
+			best = a
+	return best if br < 0.8 else null
+
+
 func _hostiles_near(tgt, r: float) -> int:
+	# tgt 可能是单位对象，也可能是 _densest_near 返回的裸 Vector2
+	var tp: Vector2 = tgt if tgt is Vector2 else tgt.position
 	var n := 0
 	for e in hostiles():
-		if U.d2(e.position.x, e.position.y, tgt.position.x, tgt.position.y) < r * r:
+		if U.d2(e.position.x, e.position.y, tp.x, tp.y) < r * r:
 			n += 1
 	return n
 
@@ -278,6 +340,20 @@ func _nearest_hostile(r: float):
 	var bd := r * r
 	for e in hostiles():
 		if not e.is_targetable(h.team):
+			continue
+		var d := U.d2(h.position.x, h.position.y, e.position.x, e.position.y)
+		if d < bd:
+			bd = d
+			best = e
+	return best
+
+
+func _nearest_attackable(r: float):
+	# 打野用：敌兵+野怪都能当普攻目标（hostiles 不含野怪，farm 光站着不动）
+	var best = null
+	var bd := r * r
+	for e in Game.creeps:
+		if e.dead or not is_instance_valid(e) or e.team == h.team:
 			continue
 		var d := U.d2(h.position.x, h.position.y, e.position.x, e.position.y)
 		if d < bd:

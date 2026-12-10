@@ -73,6 +73,32 @@ static func move_toward_pos(u, target: Vector2, dt: float, speed: float) -> floa
 	return d - speed * dt
 
 
+# 圆形单位两两分离推挤（O(n^2)，场上单位量 <100 可接受）
+static func separate(units: Array) -> void:
+	for i in range(units.size()):
+		var a = units[i]
+		for j in range(i + 1, units.size()):
+			var b = units[j]
+			var min_d: float = a.radius + b.radius
+			var delta: Vector2 = b.position - a.position
+			var d2 := delta.length_squared()
+			if d2 >= min_d * min_d:
+				continue
+			var d: float = sqrt(d2)
+			var dir: Vector2
+			if d < 0.001:
+				dir = Vector2.RIGHT.rotated(randf() * TAU)
+				d = 0.001
+			else:
+				dir = delta / d
+			var push := (min_d - d) * 0.5
+			a.position -= dir * push
+			b.position += dir * push
+	# 推挤后统一贴墙修正
+	for u in units:
+		resolve_walls(u)
+
+
 # 糖果（Dictionary，键 pos）飞向目标点，返回剩余距离
 static func candy_move(c: Dictionary, target: Vector2, dt: float, speed: float) -> float:
 	var d: float = c.pos.distance_to(target)
