@@ -1,0 +1,66 @@
+name: 打包 iOS ipa（Godot 原生 · TrollStore）
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载 Godot 4.3
+        run: |
+          curl -sLo godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_macos.universal.zip
+          unzip -q godot.zip
+          mv "Godot.app/Contents/MacOS/Godot" godot
+          chmod +x godot
+
+      - name: 下载导出模板
+        run: |
+          mkdir -p ~/Library/Application\ Support/Godot/export_templates/4.3.stable
+          curl -sLo tpz.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q tpz.zip
+          mv templates/* ~/Library/Application\ Support/Godot/export_templates/4.3.stable/
+
+      - name: 导入资源
+        run: ./godot --headless --path . --import || true
+
+      - name: 导出 iOS Xcode 工程
+        run: |
+          # 只导出工程，签名交给后面手动 ad-hoc
+          sed -i '' 's/application\/export_project_only=false/application\/export_project_only=true/' export_presets.cfg
+          mkdir -p ios_out
+          ./godot --headless --path . --export-release "iOS" ios_out/CandyTide
+          ls ios_out
+
+      - name: 编译 + ad-hoc 签名 + 打包 ipa
+        run: |
+          cd ios_out
+          xcodebuild -project CandyTide.xcodeproj -list
+          xcodebuild -project CandyTide.xcodeproj \
+            -scheme "CandyTide iOS" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ENABLE_BITCODE=NO \
+            build | tail -25
+          APP=$(find build -name "*.app" -type d -path "*Release-iphoneos*" | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          # TrollStore：ad-hoc 签名、无 entitlements
+          codesign --force --deep --sign - --timestamp=none "$APP"
+          codesign -dvvv "$APP" 2>&1 | head -8 || true
+          rm -rf Payload CandyTide.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/CandyTide.app
+          ditto -c -k --keepParent Payload CandyTide.ipa
+          ls -la CandyTide.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CandyTide-native-ios
+          path: ios_out/CandyTide.ipa
+          if-no-files-found: error
