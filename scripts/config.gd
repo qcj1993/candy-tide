@@ -2,71 +2,79 @@ extends Node
 # 糖果暗潮 · 全局静态配置（由网页版 config.js 逐字段移植）
 
 var WORLD := Vector2(2600, 1700)
-var ROUND_TIME := 105.0
-var ROUNDS := 3
-var LEVEL_CAP := [8, 14, 20]
 var RESPAWN_BASE := 5.0
 var RESPAWN_PER_LVL := 0.55
-var CARRY_HP_PENALTY := 0.05
-var DEPOSIT_RADIUS := 130.0
-var WELL_STEAL := 10
-var ROSTHAN_AT := 45.0
-var ROSH_SCORE := 300
-var SCORE_PER_CANDY := 7
-var CANDY_BUSH := 11
-var BUYBACK_PER_ROUND := 1
-var CREEP_WAVE := 22.0
 var CAM_VIEW := 750.0
 var ATK_CD := 1.0
 
 var TEAMS := [
 	{
-		"name": "天辉", "short": "天辉",
+		"name": "守糖小队", "short": "守方",
 		"color": Color8(0x79, 0xd6, 0x6b), "dark": Color8(0x2c, 0x4a, 0x2a),
-		"base": Vector2(200, 850),
+		"base": Vector2(1300, 850),
 	},
 	{
-		"name": "夜魇", "short": "夜魇",
+		"name": "糖果军团", "short": "敌兵",
 		"color": Color8(0xe3, 0x60, 0x4f), "dark": Color8(0x4a, 0x26, 0x22),
-		"base": Vector2(2400, 850),
+		"base": Vector2(2560, 850),
 	},
 ]
 
+# ---------- 波次防守（夜魇暗潮式） ----------
+var TOTAL_WAVES := 20
+var BOSS_EVERY := 5              # 每 5 波一个 BOSS
+var LEVEL_MAX := 25
+var INTERMISSION := 14.0
+var FIRST_INTERMISSION := 10.0
+
+# 敌人从右侧 3 路进攻，终点 = 中央糖果基地
+var LANES := [
+	[Vector2(2560, 200), Vector2(2100, 330), Vector2(1780, 540), Vector2(1540, 700)],
+	[Vector2(2560, 850), Vector2(2150, 850), Vector2(1800, 850)],
+	[Vector2(2560, 1500), Vector2(2100, 1370), Vector2(1780, 1160), Vector2(1540, 1000)],
+]
+
+# 每路 2 座糖塔（可升级）
+var TOWERS := [
+	{"pos": Vector2(1980, 400), "lane": 0},
+	{"pos": Vector2(1660, 620), "lane": 0},
+	{"pos": Vector2(2060, 850), "lane": 1},
+	{"pos": Vector2(1720, 850), "lane": 1},
+	{"pos": Vector2(1980, 1300), "lane": 2},
+	{"pos": Vector2(1660, 1080), "lane": 2},
+]
+
+# 糖果升级（暗潮商店：档位制，糖果为货币）
+var UPGRADES := [
+	{"id": "dmg", "name": "糖刃研磨", "desc": "攻击 +15%", "costs": [8, 16, 28, 44, 66]},
+	{"id": "aspd", "name": "疾速糖指", "desc": "攻速 +12%", "costs": [8, 16, 28, 44]},
+	{"id": "hp", "name": "糖铠锻造", "desc": "生命上限 +140", "costs": [6, 12, 22, 36, 54]},
+	{"id": "rng", "name": "远糖之瞳", "desc": "射程 +28", "costs": [10, 22, 40]},
+	{"id": "skill", "name": "秘糖浓缩", "desc": "技能伤害 +20%", "costs": [12, 24, 40, 60]},
+	{"id": "spd", "name": "蜜光之靴", "desc": "移速 +7%", "costs": [8, 16, 28]},
+	{"id": "tower", "name": "糖塔共鸣", "desc": "全部糖塔伤害 +25%", "costs": [15, 30, 50, 75]},
+]
+
 var MAP := {
-	"vats": [
-		{"team": 0, "pos": Vector2(210, 850), "hp": 1600.0, "r": 62.0},
-		{"team": 1, "pos": Vector2(2390, 850), "hp": 1600.0, "r": 62.0},
-	],
-	"wells": [
-		{"team": 0, "lane": 0, "pos": Vector2(700, 470), "hp": 1150.0, "r": 44.0},
-		{"team": 0, "lane": 1, "pos": Vector2(700, 1230), "hp": 1150.0, "r": 44.0},
-		{"team": 1, "lane": 0, "pos": Vector2(1900, 470), "hp": 1150.0, "r": 44.0},
-		{"team": 1, "lane": 1, "pos": Vector2(1900, 1230), "hp": 1150.0, "r": 44.0},
-	],
+	"base": {"pos": Vector2(1300, 850), "hp": 4500.0, "r": 90.0},
 	"camps": [
-		{"pos": Vector2(1010, 300), "n": 3}, {"pos": Vector2(1590, 300), "n": 3},
-		{"pos": Vector2(1010, 1400), "n": 3}, {"pos": Vector2(1590, 1400), "n": 3},
-		{"pos": Vector2(1300, 520), "n": 2}, {"pos": Vector2(1300, 1180), "n": 2},
-		{"pos": Vector2(620, 850), "n": 2}, {"pos": Vector2(1980, 850), "n": 2},
+		{"pos": Vector2(520, 420), "n": 3}, {"pos": Vector2(520, 1280), "n": 3},
+		{"pos": Vector2(980, 850), "n": 2}, {"pos": Vector2(1300, 300), "n": 3},
+		{"pos": Vector2(1300, 1400), "n": 3},
 	],
 	"bushes": [
-		Vector2(880, 700), Vector2(1720, 1000), Vector2(1300, 240),
-		Vector2(1300, 1460), Vector2(880, 1000), Vector2(1720, 700),
+		Vector2(950, 640), Vector2(950, 1060), Vector2(1300, 480),
+		Vector2(1300, 1220), Vector2(700, 850), Vector2(1650, 850),
 	],
-	"roshan_pit": Vector2(1300, 850),
-	"lanes": [
-		[Vector2(620, 470), Vector2(1050, 400), Vector2(1550, 400), Vector2(1980, 470)],
-		[Vector2(620, 1230), Vector2(1050, 1300), Vector2(1550, 1300), Vector2(1980, 1230)],
-	],
+	"boss_spawn": Vector2(2560, 850),
 	"walls": [
-		{"pos": Vector2(1180, 180), "size": Vector2(240, 90)},
-		{"pos": Vector2(1180, 1430), "size": Vector2(240, 90)},
-		{"pos": Vector2(830, 700), "size": Vector2(120, 120)},
-		{"pos": Vector2(1650, 880), "size": Vector2(120, 120)},
-		{"pos": Vector2(430, 250), "size": Vector2(110, 110)},
-		{"pos": Vector2(2060, 1340), "size": Vector2(110, 110)},
-		{"pos": Vector2(430, 1340), "size": Vector2(110, 110)},
-		{"pos": Vector2(2060, 250), "size": Vector2(110, 110)},
+		{"pos": Vector2(1000, 500), "size": Vector2(130, 130)},
+		{"pos": Vector2(1000, 1200), "size": Vector2(130, 130)},
+		{"pos": Vector2(620, 850), "size": Vector2(110, 110)},
+		{"pos": Vector2(1300, 250), "size": Vector2(180, 90)},
+		{"pos": Vector2(1300, 1450), "size": Vector2(180, 90)},
+		{"pos": Vector2(2350, 560), "size": Vector2(110, 110)},
+		{"pos": Vector2(2350, 1140), "size": Vector2(110, 110)},
 	],
 }
 
@@ -240,7 +248,3 @@ func hero_by_id(id: String) -> Dictionary:
 
 func team(i: int) -> Dictionary:
 	return TEAMS[i]
-
-
-func rosh_demand(round: int, lead: int) -> int:
-	return 5 + round * 2 + int(lead / 6.0)

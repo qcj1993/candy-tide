@@ -34,7 +34,7 @@ func _ready() -> void:
 	root.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "暗黑奇幻 · 夺糖之战"
+	sub.text = "守卫糖果基地 · 守住 20 波糖果军团 · 每 5 波一个 BOSS"
 	sub.add_theme_font_size_override("font_size", 18)
 	sub.add_theme_color_override("font_color", Color("#8a9a8a"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

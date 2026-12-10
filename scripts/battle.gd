@@ -67,16 +67,17 @@ func cast_or_aim(key: String) -> void:
 
 
 func _nearest_target(p):
+	# 暗潮式自动索敌：敌兵 + BOSS（无敌方英雄）
 	var best = null
 	var bd := 700.0 * 700.0
-	for e in Game.heroes:
-		if e.team == p.team or e.dead or not e.is_targetable(p.team):
+	for e in Game.creeps:
+		if e.dead or e.neutral:
 			continue
 		var d := U.d2(e.position.x, e.position.y, p.position.x, p.position.y)
 		if d < bd:
 			bd = d
 			best = e
-	if Game.roshan != null and is_instance_valid(Game.roshan):
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
 		if U.d2(Game.roshan.position.x, Game.roshan.position.y, p.position.x, p.position.y) < bd:
 			best = Game.roshan
 	return best
@@ -87,15 +88,6 @@ func act(key: String) -> void:
 	if p == null or p.dead:
 		return
 	match key:
-		"dep":
-			var n := Game.deposit(p)
-			if n == 0:
-				Game.log_msg("走到己方糖罐旁才能交糖", Color("#ffd76b"))
-		"feed":
-			if not Game.feed_rosh(p):
-				Game.log_msg("需要靠近肉山且有糖果", Color("#ffd76b"))
-		"hand":
-			Game.transfer_candy(p, p.position)
 		"tp":
 			if p.cd.tp > 0:
 				Game.log_msg("回城冷却 %ds" % ceili(p.cd.tp), Color("#8fd3ff"))
@@ -107,9 +99,6 @@ func act(key: String) -> void:
 			Game.fx_ring(p.position, 70, Color("#8fd3ff"))
 			Game.log_msg("已回城", Color("#8fd3ff"))
 		"item":
-			if not p.has_item("blink"):
-				Game.log_msg("需要购买闪现之刃", Color("#ffd76b"))
-				return
 			if p.cd.item > 0:
 				Game.log_msg("闪现冷却 %ds" % ceili(p.cd.item), Color("#8fd3ff"))
 				return
@@ -118,28 +107,6 @@ func act(key: String) -> void:
 			p.position += dir * 480.0
 			U.resolve_walls(p)
 			Game.fx_ring(p.position, 60, Color("#c9a0ff"))
-
-
-func buy_item(id: String) -> void:
-	var p = Game.player
-	if p == null or p.dead:
-		return
-	var base: Vector2 = Config.team(p.team).base
-	if U.dist(p, base) > 300.0:
-		Game.log_msg("需回到基地旁才能购物", Color("#ffd76b"))
-		return
-	if id in p.items:
-		return
-	var it = Config.ITEMS.filter(func(i): return i.id == id)
-	if it.is_empty():
-		return
-	if p.gold < it[0].cost:
-		Game.log_msg("金币不足（需 %d）" % it[0].cost, Color("#ffd76b"))
-		return
-	p.gold -= it[0].cost
-	p.items.append(id)
-	Game.log_msg("购入 %s" % it[0].name, Color("#9fe89a"))
-	Game.fx_ring(p.position, 50, Color("#ffd76b"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -151,9 +118,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_W: cast_or_aim("w")
 			KEY_E: cast_or_aim("e")
 			KEY_R: cast_or_aim("r")
-			KEY_SPACE: act("dep")
-			KEY_F: act("feed")
-			KEY_G: act("hand")
 			KEY_T: act("tp")
 			KEY_B: hud.toggle_shop()
 			KEY_V: act("item")

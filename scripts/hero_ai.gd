@@ -1,18 +1,20 @@
 extends RefCounted
-# 英雄 AI（移植自 ai.js HeroAI）
+# AI 队友（暗潮守家式）：清路兵、集火 BOSS、残血回基地、波间自动消费糖果升级。
+
 
 var h  # Hero
 var next_think := 0.1
-var goal := "farm"
+var goal := "hold"
 var tx := 0.0
 var ty := 0.0
-var repurchase := 20.0
+var buy_t := 3.0
 var skill_order := ["r", "e", "w", "q"]
 
 
 func reset() -> void:
-	goal = "farm"
+	goal = "hold"
 	next_think = 0.0
+	buy_t = randf_range(1.0, 4.0)
 
 
 func _difficulty() -> Dictionary:
@@ -23,12 +25,14 @@ func _difficulty() -> Dictionary:
 	}
 
 
-func enemies() -> Array:
-	return Game.heroes.filter(func(e): return e.team != h.team and not e.dead and e.is_targetable(h.team))
-
-
-func allies() -> Array:
-	return Game.heroes.filter(func(e): return e.team == h.team and not e.dead)
+func hostiles() -> Array:
+	var out: Array = []
+	for c in Game.creeps:
+		if not c.dead and not c.neutral:
+			out.append(c)
+	if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+		out.append(Game.roshan)
+	return out
 
 
 func think(dt: float) -> void:
@@ -40,115 +44,107 @@ func think(dt: float) -> void:
 		return
 	var D := _difficulty()
 	next_think = D.react * (0.7 + randf() * 0.6)
+	_auto_buy()
 	_decide()
 	_steer(dt)
 
 
-func _decide() -> void:
-	var D := _difficulty()
-	var hp_r: float = h.hp / h.max_hp_now()
-	var foes := enemies()
-	var foe = null
-	var fd := 9e18
-	for f in foes:
-		var d := U.dist(h, f)
-		if d < fd:
-			fd = d
-			foe = f
-	var r = Game.roshan
-
-	# 商店
-	repurchase -= next_think
-	if h.gold > 300 and U.dist(h, Config.team(h.team).base) < 260:
-		_shop()
-
-	# 1) 被肉山点名
-	if r != null and is_instance_valid(r) and r.target == h and not h.dead:
-		if h.candy >= r.demand - r.feed:
-			goal = "feed"
-			return
-		if h.candy > 0:
-			var mates := allies().filter(func(a): return a != h and a.candy > h.candy)
-			mates.sort_custom(func(a, b): return U.dist(h, a) < U.dist(h, b))
-			if not mates.is_empty():
-				goal = "hand"
-				tx = mates[0].position.x
-				ty = mates[0].position.y
-				return
-		goal = "fleeRosh"
+# 波间用随身糖果给自己买升级（简单贪心：按角色偏好轮转档位）
+func _auto_buy() -> void:
+	buy_t -= next_think
+	if buy_t > 0 or Game.phase != "inter":
 		return
-	# 2) 队友被点名 → 接班
-	if r != null and is_instance_valid(r) and r.target != null and r.target.team == h.team and r.target != h and not r.enraged:
-		if (h.role == "前排" or h.role == "辅助") and h.candy == 0 and U.dist(h, r) < 900 and hp_r > 0.6:
-			goal = "tank"
-			tx = r.position.x
-			ty = r.position.y
+	buy_t = randf_range(2.0, 4.0)
+	var prefs: Array
+	match h.role:
+		"前排", "机动":
+			prefs = ["hp", "dmg", "tower", "aspd", "spd", "skill"]
+		"辅助", "控制":
+			prefs = ["tower", "skill", "hp", "rng", "aspd", "dmg"]
+		_:
+			prefs = ["dmg", "aspd", "skill", "tower", "hp", "rng"]
+	for uid in prefs:
+		var list := Config.UPGRADES.filter(func(u): return u.id == uid)
+		if list.is_empty():
+			continue
+		var udef: Dictionary = list[0]
+		var lv: int = h.up(uid)
+		if lv >= udef.costs.size():
+			continue
+		var cost: int = udef.costs[lv]
+		if h.candy >= cost:
+			h.candy -= cost
+			h.upg[uid] = lv + 1
+			if uid == "hp":
+				h.hp += 140.0
 			return
-	# 3) 濒死撤退
-	var can_fight := 0.28 if h.role == "前排" else 0.42
-	if hp_r < can_fight and fd < 520:
+
+
+func _decide() -> void:
+	var hp_r: float = h.hp / h.max_hp_now()
+	var base: Vector2 = Config.team(0).base
+	var foe = _nearest_hostile(1e9)
+	var fd := 1e18 if foe == null else U.dist(h, foe)
+
+	# 1) 濒死撤退回基地
+	var can_fight := 0.25 if h.role == "前排" else 0.42
+	if hp_r < can_fight:
 		goal = "back"
 		return
-	# 4) 糖井目标
-	var well = _target_well()
-	# 5) 团战
-	var strong := foes.filter(func(f): return U.dist(h, f) < 460)
-	var mine := allies().filter(func(a): return U.dist(h, a) < 520)
-	if foe != null and fd < 420 and (mine.size() >= strong.size() or hp_r > 0.85) and h.role != "机动":
+	# 2) BOSS 优先：存在 BOSS 且不太远 → 集火
+	var r = Game.roshan
+	if r != null and is_instance_valid(r) and not r.dead:
+		var dr := U.dist(h, r)
+		if r.target == h and dr > 500 and h.role == "机动":
+			goal = "kite"   # 被点名且是机动位：拉扯
+		elif dr < 900 and hp_r > 0.55:
+			goal = "boss"
+			return
+	# 3) 交战：附近有敌兵
+	if foe != null and fd < 620:
 		goal = "fight"
 		tx = foe.position.x
 		ty = foe.position.y
 		return
-	# 6) 运糖
-	if h.candy >= (3 if h.role == "机动" else 5):
-		goal = "deposit"
+	# 4) 拦截：站到威胁与基地之间（最靠前敌兵）
+	var adv = _most_advanced()
+	if adv != null:
+		goal = "intercept"
+		var to_base: Vector2 = (base - adv.position).normalized()
+		tx = adv.position.x + to_base.x * 260.0
+		ty = adv.position.y + to_base.y * 260.0
 		return
-	# 7) 打肉山
-	if r != null and is_instance_valid(r) and not r.enraged and h.role != "机动" and U.dist(h, r) < 620 and hp_r > 0.65:
-		goal = "rosh"
-		return
-	# 8) 推糖井
-	if well != null and hp_r > 0.6:
-		goal = "siege"
-		tx = well.position.x
-		ty = well.position.y
-		return
-	# 9) 捡糖
-	var cand = _nearest_candy(900)
+	# 5) 波间/无威胁：捡糖、打野、回位
+	var cand = _nearest_candy(800)
 	if cand != null:
 		goal = "candy"
 		tx = cand.pos.x
 		ty = cand.pos.y
 		return
-	# 10) 追残血
-	var weak := foes.filter(func(f): return f.hp / f.max_hp_now() < 0.4 and U.dist(h, f) < 620 and f.candy > 0)
-	if not weak.is_empty() and (h.role == "爆发" or h.role == "团战"):
-		goal = "fight"
-		tx = weak[0].position.x
-		ty = weak[0].position.y
+	var camp_u = _nearest_neutral(1100)
+	if camp_u != null and hp_r > 0.7:
+		goal = "farm"
+		tx = camp_u.position.x
+		ty = camp_u.position.y
 		return
-	# 11) 打架
-	if foe != null and fd < 520 and randf() < D.use + 0.25:
-		goal = "fight"
-		tx = foe.position.x
-		ty = foe.position.y
-		return
-	# 12) 补刀
-	goal = "farm"
-	var tgt = _nearest_farmable(1400)
-	if tgt != null:
-		tx = tgt.position.x
-		ty = tgt.position.y
+	goal = "hold"
+	tx = base.x - 160.0
+	ty = base.y
 
 
-func _target_well():
-	var list := Game.buildings.filter(func(b): return not b.is_vat and b.team != h.team and not b.dead)
-	var vats := Game.buildings.filter(func(b): return b.is_vat and b.team != h.team and not b.dead)
-	var pool := vats if list.is_empty() else list
-	if pool.is_empty():
-		return null
-	pool.sort_custom(func(a, b): return U.dist(h, a) < U.dist(h, b))
-	return pool[0]
+func _most_advanced():
+	# 离基地最近的敌兵 = 推进最深
+	var best = null
+	var bd := 1e18
+	var base: Vector2 = Config.team(0).base
+	for c in Game.creeps:
+		if c.dead or c.neutral:
+			continue
+		var d := U.d2(c.position.x, c.position.y, base.x, base.y)
+		if d < bd:
+			bd = d
+			best = c
+	return best
 
 
 func _steer(dt: float) -> void:
@@ -158,108 +154,66 @@ func _steer(dt: float) -> void:
 	var atk = null
 
 	match goal:
-		"fight":
-			atk = _nearest_enemy(h.atk_range + 120)
-			var e = _nearest_enemy(1e9)
+		"fight", "farm":
+			atk = _nearest_hostile(h.atk_range + 140)
+			var e = _nearest_hostile(1e9)
 			if e != null:
 				tpos = e.position
 				stop_dist = h.atk_range * (0.82 if h.atk_range > 200 else 0.7)
-				if h.hp / h.max_hp_now() < 0.35 and e.hp / e.max_hp_now() > 0.5:
-					tpos = h.position * 2 - e.position
 			_try_skills(e, D)
-		"siege":
-			var blist := Game.buildings.filter(func(x): return x.team != h.team and not x.dead)
-			if not blist.is_empty():
-				blist.sort_custom(func(a, b): return U.dist(h, a) < U.dist(h, b))
-				var b = blist[0]
-				atk = b
-				tpos = b.position
-				stop_dist = b.radius + h.atk_range * 0.85
-			_try_skills(atk, D)
-		"rosh":
+		"boss":
 			var r = Game.roshan
-			if r != null and is_instance_valid(r):
+			if r != null and is_instance_valid(r) and not r.dead:
 				atk = r
 				tpos = r.position
 				stop_dist = r.radius + h.atk_range * 0.85
 				_try_skills(r, D)
 			else:
-				goal = "farm"
-		"feed":
-			var r = Game.roshan
-			if r != null and is_instance_valid(r):
-				if U.dist(h, r) < 190:
-					Game.feed_rosh(h)
-					return
-				tpos = r.position
+				goal = "hold"
+		"kite":
+			var r2 = Game.roshan
+			if r2 != null and is_instance_valid(r2) and not r2.dead:
+				# 绕着基地外侧拉扯 BOSS 点名
+				var away: Vector2 = (h.position - r2.position).normalized()
+				tpos = h.position + away * 300.0
+				atk = _nearest_hostile(h.atk_range)
+				if atk != null:
+					_try_skills(atk, D)
 			else:
-				goal = "farm"
-		"hand":
-			if h.position.distance_to(Vector2(tx, ty)) < 120:
-				Game.transfer_candy(h, Vector2(tx, ty))
-				goal = "back"
-				return
-		"tank":
-			var r = Game.roshan
-			if r != null and is_instance_valid(r):
-				if U.dist(h, r) < 170:
-					Game.feed_rosh(h)
-					return
-				tpos = r.position
-			else:
-				goal = "farm"
-		"fleeRosh":
-			var b: Vector2 = Config.team(h.team).base
-			tpos = b
-			var vats := Game.buildings.filter(func(x): return x.is_vat and x.team == h.team and not x.dead)
-			if not vats.is_empty() and U.dist(h, vats[0]) < Config.DEPOSIT_RADIUS + vats[0].radius:
-				Game.deposit(h)
-		"back":
-			var b: Vector2 = Config.team(h.team).base
-			tpos = b
-			if h.position.distance_to(b) < 240:
-				h.hp = minf(h.max_hp_now(), h.hp + h.max_hp_now() * 0.12 * dt)
-				h.mana = minf(h.mana_base, h.mana + h.mana_base * 0.2 * dt)
-				if h.hp > h.max_hp_now() * 0.92:
-					goal = "farm"
-		"deposit":
-			var vats := Game.buildings.filter(func(x): return x.is_vat and x.team == h.team and not x.dead)
-			if not vats.is_empty():
-				tpos = vats[0].position
-				if U.dist(h, vats[0]) < Config.DEPOSIT_RADIUS + vats[0].radius:
-					Game.deposit(h)
-					goal = "farm"
-			else:
-				goal = "farm"
-		"candy":
-			pass
-		_:
-			var t = _nearest_farmable(1500)
-			if t != null:
-				tpos = t.position
-			var near = _nearest_enemy(h.atk_range)
-			if near != null:
-				atk = near
-			if atk == null:
-				atk = _nearest_farmable(h.atk_range)
+				goal = "hold"
+		"intercept":
+			atk = _nearest_hostile(h.atk_range + 60)
 			if atk != null:
 				tpos = atk.position
 				stop_dist = atk.radius + h.atk_range * 0.8
 				_try_skills(atk, D)
+		"back":
+			var b: Vector2 = Config.team(0).base
+			tpos = b
+			if h.position.distance_to(b) < 260.0:
+				h.hp = minf(h.max_hp_now(), h.hp + h.max_hp_now() * 0.14 * dt)
+				h.mana = minf(h.mana_base, h.mana + h.mana_base * 0.22 * dt)
+				if h.hp > h.max_hp_now() * 0.9:
+					goal = "hold"
+		"candy":
+			pass
+		_:  # hold
+			var e2 = _nearest_hostile(h.atk_range)
+			if e2 != null:
+				atk = e2
+				tpos = e2.position
+				stop_dist = e2.radius + h.atk_range * 0.8
+				_try_skills(e2, D)
 
 	if atk != null and not atk.dead and U.dist(h, atk) <= h.atk_range + atk.radius:
 		Game.basic_attack(h, atk)
 
 	var arrived: bool = h.position.distance_to(tpos) < (stop_dist if stop_dist > 0 else 30)
 	if not arrived and h.buff.stun <= 0:
-		var sp: float = h.spd() * (1.02 if goal == "fleeRosh" or goal == "back" else 1.0)
+		var sp: float = h.spd() * (1.04 if goal == "back" or goal == "kite" else 1.0)
 		U.move_toward_pos(h, tpos, dt, sp)
 		U.resolve_walls(h)
 		h.face = 1.0 if tpos.x >= h.position.x else -1.0
-
-	var vats := Game.buildings.filter(func(x): return x.is_vat and x.team == h.team and not x.dead)
-	if not vats.is_empty() and h.candy > 0 and U.dist(h, vats[0]) < Config.DEPOSIT_RADIUS + vats[0].radius:
-		Game.deposit(h)
 
 
 func _try_skills(tgt, D: Dictionary) -> void:
@@ -279,17 +233,17 @@ func _try_skills(tgt, D: Dictionary) -> void:
 			"blink":
 				ok = d > h.atk_range * 0.9 and d < s.dist * 0.95 and h.hp / h.max_hp_now() > 0.4
 			"shot":
-				ok = d < s.range * 0.9 and d > 180
+				ok = d < s.range * 0.9 and d > 160
 			"strike", "bash":
 				ok = d < s.range * 0.92
 			"aoe":
-				ok = d < s.radius * 0.85 and _enemies_near(tgt, 200) >= (2 if k == "r" else 1)
+				ok = d < s.radius * 0.85 and _hostiles_near(tgt, 200) >= (2 if k == "r" else 1)
 			"silence":
-				ok = _enemies_near(tgt, s.radius) >= 2
+				ok = _hostiles_near(tgt, s.radius) >= 2
 			"heal":
 				ok = _allies_hurt() >= (2 if k == "r" else 1)
 			"slow":
-				ok = _enemies_near(tgt, s.radius) >= 1
+				ok = _hostiles_near(tgt, s.radius) >= 1
 			"shield":
 				ok = h.hp / h.max_hp_now() < 0.62
 			"invis":
@@ -301,16 +255,16 @@ func _try_skills(tgt, D: Dictionary) -> void:
 						n += 1
 				ok = n >= 3
 			"haste":
-				ok = d < 620 or h.candy >= 5
+				ok = d < 620 or h.hp / h.max_hp_now() < 0.5
 		if ok:
 			Skills.cast_skill(h, k, tgt.position)
 			return
 
 
-func _enemies_near(tgt, r: float) -> int:
+func _hostiles_near(tgt, r: float) -> int:
 	var n := 0
-	for e in Game.heroes:
-		if e.team != h.team and not e.dead and U.d2(e.position.x, e.position.y, tgt.position.x, tgt.position.y) < r * r:
+	for e in hostiles():
+		if U.d2(e.position.x, e.position.y, tgt.position.x, tgt.position.y) < r * r:
 			n += 1
 	return n
 
@@ -319,11 +273,11 @@ func _allies_hurt() -> int:
 	return Game.heroes.filter(func(a): return a.team == h.team and not a.dead and a.hp < a.max_hp_now() * 0.7).size()
 
 
-func _nearest_enemy(r: float):
+func _nearest_hostile(r: float):
 	var best = null
 	var bd := r * r
-	for e in Game.heroes:
-		if e.team == h.team or e.dead or not e.is_targetable(h.team):
+	for e in hostiles():
+		if not e.is_targetable(h.team):
 			continue
 		var d := U.d2(h.position.x, h.position.y, e.position.x, e.position.y)
 		if d < bd:
@@ -343,17 +297,12 @@ func _nearest_candy(r: float):
 	return best
 
 
-func _nearest_farmable(r: float):
+func _nearest_neutral(r: float):
 	var best = null
 	var bd := r * r
-	for c in Game.creeps:
-		if c.neutral or c.team == h.team or c.dead:
-			continue
-		var d := U.d2(h.position.x, h.position.y, c.position.x, c.position.y)
-		if d < bd:
-			bd = d
-			best = c
 	for cp in Game.camps:
+		if not cp.alive:
+			continue
 		for u in cp.units:
 			if u.dead:
 				continue
@@ -362,27 +311,3 @@ func _nearest_farmable(r: float):
 				bd = d
 				best = u
 	return best
-
-
-func _shop() -> void:
-	var have: Array[String] = h.items
-	var want: Array = []
-	match h.role:
-		"机动":
-			want = ["boots", "blink", "blade"]
-		"前排":
-			want = ["ring", "blade", "boots"]
-		"辅助":
-			want = ["ring", "ward", "boots"]
-		_:
-			want = ["blade", "ring", "boots"]
-	want.append("ward")
-	for id in want:
-		if id in have:
-			continue
-		var it = Config.ITEMS.filter(func(i): return i.id == id)[0]
-		if h.gold >= it.cost:
-			h.gold -= it.cost
-			h.items.append(id)
-			repurchase = 26.0
-			return

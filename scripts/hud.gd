@@ -67,7 +67,7 @@ func _ready() -> void:
 		add_child(b)
 		skill_btns[keys[i]] = b
 	_build_skill_info(vs)
-	var acts := {"dep": "交罐", "feed": "喂山", "hand": "传球", "tp": "回城", "item": "闪现"}
+	var acts := {"tp": "回城", "item": "闪现"}
 	var ai := 0
 	for k in acts:
 		var b := _make_btn(acts[k], 58)
@@ -76,8 +76,8 @@ func _ready() -> void:
 		add_child(b)
 		act_btns[k] = b
 		ai += 1
-	# 商店按钮 + 面板
-	var sb := _make_btn("商店", 58)
+	# 升级商店按钮 + 面板
+	var sb := _make_btn("升级\nB", 58)
 	sb.position = Vector2(vs.x - 366, vs.y - 196)
 	sb.pressed.connect(toggle_shop)
 	add_child(sb)
@@ -186,13 +186,13 @@ func _build_shop(vs: Vector2) -> void:
 	gold_label.add_theme_font_size_override("font_size", 20)
 	gold_label.add_theme_color_override("font_color", Color("#ffd76b"))
 	vb.add_child(gold_label)
-	for it in Config.ITEMS:
+	for it in Config.UPGRADES:
 		var b := Button.new()
-		b.text = "%s · %d金\n%s" % [it.name, it.cost, it.desc]
+		b.text = "%s Lv0/%d · %d糖\n%s" % [it.name, it.costs.size(), it.costs[0], it.desc]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(300, 60)
+		b.custom_minimum_size = Vector2(320, 60)
 		b.add_theme_font_size_override("font_size", 16)
-		b.pressed.connect(func(): battle.buy_item(it.id))
+		b.pressed.connect(func(): Game.buy_upgrade(it.id))
 		vb.add_child(b)
 		shop_rows[it.id] = b
 
@@ -207,16 +207,19 @@ func _update_shop() -> void:
 	var p = Game.player
 	if p == null:
 		return
-	gold_label.text = "金币 %d（回基地旁购买）" % p.gold
-	for it in Config.ITEMS:
+	gold_label.text = "我的糖果 %d（波间随时可买）" % p.candy
+	for it in Config.UPGRADES:
 		var b: Button = shop_rows[it.id]
-		if it.id in p.items:
-			b.text = "%s · 已购" % it.name
+		var lv: int = p.up(it.id)
+		if lv >= it.costs.size():
+			b.text = "%s Lv%d · 已满级" % [it.name, lv]
 			b.disabled = true
 			b.modulate = Color(0.5, 0.7, 0.5, 0.9)
 		else:
-			b.disabled = p.gold < it.cost
-			b.modulate = Color(1, 1, 1, 1) if p.gold >= it.cost else Color(0.6, 0.6, 0.6, 0.8)
+			var cost: int = it.costs[lv]
+			b.text = "%s Lv%d→%d · %d糖\n%s" % [it.name, lv, lv + 1, cost, it.desc]
+			b.disabled = p.candy < cost
+			b.modulate = Color(1, 1, 1, 1) if p.candy >= cost else Color(0.6, 0.6, 0.6, 0.8)
 
 
 func joystick_vector() -> Vector2:
@@ -265,10 +268,21 @@ func _process(_dt: float) -> void:
 	# 顶栏数据
 	var p = Game.player
 	if p != null:
-		score_label.text = "天辉 %d · 夜魇 %d" % [Game.teams[0].candy if Game.teams.size() == 2 else 0,
-			Game.teams[1].candy if Game.teams.size() == 2 else 0]
-		time_label.text = "第%d轮 %d:%02d" % [Game.round_i, maxi(0, int(Game.t)) / 60, maxi(0, int(Game.t)) % 60]  # 整数除法是有意的分钟数
-		candy_label.text = "我持糖 %d" % p.candy
+		score_label.text = "波次 %d/%d · 总糖 %d" % [Game.round_i, Config.TOTAL_WAVES, Game.candy_total]
+		if Game.phase == "inter":
+			time_label.text = "备战 %ds（买升级）" % maxi(0, int(Game.t))
+			time_label.add_theme_color_override("font_color", Color("#8fd3ff"))
+		else:
+			var alive := 0
+			for c in Game.creeps:
+				if not c.dead and not c.neutral:
+					alive += 1
+			if Game.roshan != null and is_instance_valid(Game.roshan) and not Game.roshan.dead:
+				alive += 1
+			time_label.text = "交战中 · 敌剩 %d" % alive
+			time_label.add_theme_color_override("font_color", Color("#ff9a8f"))
+		candy_label.text = "我持糖 %d · 基地 %d%%" % [p.candy,
+			int(100.0 * (Game.base.hp / maxf(Game.base.max_hp0, 1.0))) if Game.base != null and is_instance_valid(Game.base) else 0]
 	# 技能冷却显示（带技能名）
 	_refresh_skill_texts(p)
 	for k in skill_btns:
@@ -308,24 +322,29 @@ func _on_log(text: String, color: Color) -> void:
 
 
 func _on_round_banner(result: Dictionary) -> void:
-	overlay.visible = true
-	var w: int = result.w
 	var title: Label = overlay.find_child("Title", true, false)
 	var detail: Label = overlay.find_child("Detail", true, false)
-	title.text = "第 %d 轮结束" % result.round
-	detail.text = "天辉 %d · 夜魇 %d\n%s" % [result.a, result.b,
-		"平局" if w < 0 else Config.team(w).name + " 获胜"]
+	title.text = "第 %d 波守住！" % result.round
+	detail.text = "累计糖果 %d\n抓紧备战，按 B 买升级！" % result.a
+	# 波间横幅短暂显示后自动收起（不打断商店操作）
+	overlay.visible = true
+	var tw := create_tween()
+	tw.tween_interval(2.2)
+	tw.tween_callback(func(): overlay.visible = false)
 
 
 func _on_game_over() -> void:
 	overlay.visible = true
-	var t0: Dictionary = Game.teams[0]
-	var t1: Dictionary = Game.teams[1]
+	var r: Dictionary = Game.round_result
 	var title: Label = overlay.find_child("Title", true, false)
 	var detail: Label = overlay.find_child("Detail", true, false)
-	var win := "天辉胜利！" if t0.score >= t1.score else "夜魇胜利"
-	title.text = "比赛结束 · " + win
-	detail.text = "天辉 %d 分 · 夜魇 %d 分" % [t0.score, t1.score]
+	var win: bool = r.get("win", false)
+	title.text = "防守成功！" if win else "基地失守……"
+	detail.text = "坚守 %d/%d 波 · 累计糖果 %d" % [r.get("waves", 0), Config.TOTAL_WAVES, r.get("candy", 0)]
+	var btn: Button = overlay.find_child("Button", true, false)
+	if btn != null:
+		btn.text = "回主菜单"
+		btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 
 
 # ---------- 摇杆自绘控件 ----------

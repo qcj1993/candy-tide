@@ -59,14 +59,3 @@ func respawn_unit() -> void:
 	buff.slow = 0.0
 	buff.slow_t = 0.0
 	visible = true
-
-
-func drop_candy(all: bool) -> void:
-	var n := candy if all else mini(candy, U.irand(2, 5))
-	for i in range(n):
-		Game.candies.append({
-			"pos": position + Vector2(U.randf_range(-40, 40), U.randf_range(-40, 40)),
-			"t": 40.0, "vel": Vector2(U.randf_range(-40, 40), U.randf_range(-40, 40)),
-			"fly": null,
-		})
-	candy -= n

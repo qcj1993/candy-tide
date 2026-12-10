@@ -63,7 +63,7 @@ func _shot(h, def: Dictionary, target_pos: Vector2) -> void:
 		Game.world.add_child(node)
 	node.position = h.position
 	projectiles.append({
-		"pos": h.position, "vel": vel, "range": def.range, "dmg": def.dmg,
+		"pos": h.position, "vel": vel, "range": def.range, "dmg": def.dmg * h.skill_mul(),
 		"src": h, "dist": 0.0, "r": 18.0, "node": node,
 	})
 
@@ -98,7 +98,7 @@ func _strike(h, def: Dictionary, target_pos: Vector2) -> void:
 	if e == null:
 		Game.fx_text(h.position + Vector2(0, -40), "无目标", Color("#aaaaaa"))
 		return
-	var d: float = e.take(def.dmg * (1.0 + (h.level - 1) * 0.03), h)
+	var d: float = e.take(def.dmg * (1.0 + (h.level - 1) * 0.03) * h.skill_mul(), h)
 	Game.fx_ring(e.position, 56, Color("#ff5ec4") if def.get("burst", false) else Color("#ffd76b"))
 	Game.fx_text(e.position + Vector2(0, -46), str(roundi(d)), Color("#ffd76b"))
 	if def.get("burst", false):
@@ -109,7 +109,7 @@ func _bash(h, def: Dictionary, target_pos: Vector2) -> void:
 	var e = _nearest_at(h, target_pos, def.range + 90)
 	if e == null:
 		return
-	e.take(def.dmg, h)
+	e.take(def.dmg * h.skill_mul(), h)
 	e.do_stun(1.2)
 	var a: float = (e.position - h.position).angle()
 	e.position += Vector2.RIGHT.rotated(a) * 90.0
@@ -122,11 +122,12 @@ func _aoe(h, def: Dictionary, target_pos: Vector2) -> void:
 	Game.fx_ring(c, def.radius, Color("#ff9a4d"))
 	if def.get("stun", 0) > 0:
 		Game._shake(10)
+	var dmg_mul: float = h.skill_mul()
 	for e in Game.heroes:
 		if e.team == h.team or e.dead or not e.is_targetable(h.team):
 			continue
 		if U.d2(e.position.x, e.position.y, c.x, c.y) < pow(def.radius + e.radius, 2):
-			var d: float = e.take(def.dmg * (1.0 + (h.level - 1) * 0.03), h)
+			var d: float = e.take(def.dmg * (1.0 + (h.level - 1) * 0.03) * dmg_mul, h)
 			Game.fx_text(e.position + Vector2(0, -46), str(roundi(d)), Color("#ffb27a"))
 			if def.get("stun", 0) > 0:
 				e.do_stun(def.stun)
@@ -134,11 +135,11 @@ func _aoe(h, def: Dictionary, target_pos: Vector2) -> void:
 		if c2.team == h.team or c2.dead:
 			continue
 		if U.d2(c2.position.x, c2.position.y, c.x, c.y) < pow(def.radius, 2):
-			c2.take(def.dmg * 0.7, h)
+			c2.take(def.dmg * 0.7 * dmg_mul, h)
 	if Game.roshan != null and is_instance_valid(Game.roshan):
 		var r = Game.roshan
 		if U.d2(r.position.x, r.position.y, c.x, c.y) < pow(def.radius + 50, 2):
-			r.take(def.dmg, h)
+			r.take(def.dmg * dmg_mul, h)
 			r.rosh_dmg += def.dmg
 	for b in Game.buildings:
 		if b.team == h.team or b.dead:
@@ -154,7 +155,7 @@ func _silence(h, def: Dictionary, target_pos: Vector2) -> void:
 			continue
 		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
 			e.buff.silence = def.dur
-			e.take(def.dmg, h)
+			e.take(def.dmg * h.skill_mul(), h)
 
 
 func _slow(h, def: Dictionary, target_pos: Vector2) -> void:
@@ -164,7 +165,7 @@ func _slow(h, def: Dictionary, target_pos: Vector2) -> void:
 			continue
 		if U.d2(e.position.x, e.position.y, target_pos.x, target_pos.y) < pow(def.radius + e.radius, 2):
 			e.do_slow(0.45, def.dur)
-			e.take(def.dmg, h)
+			e.take(def.dmg * h.skill_mul(), h)
 
 
 func _shield(h, def: Dictionary) -> void:

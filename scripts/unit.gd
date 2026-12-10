@@ -256,6 +256,14 @@ func _facing_dir() -> int:
 func _refresh_hpbar() -> void:
 	if hpbar_fg == null:
 		return
+	# 死亡（含死亡动画播放中）不显示血蓝条，避免黑色条残留
+	hpbar_bg.visible = not dead
+	hpbar_fg.visible = not dead
+	if mpbar_bg != null and mana_base > 0:
+		mpbar_bg.visible = not dead
+		mpbar_fg.visible = not dead
+	if dead:
+		return
 	if mpbar_fg != null and mana_base > 0:
 		mpbar_fg.offset_right = -23 + 46.0 * clampf(mana / maxf(mana_base, 1.0), 0, 1)
 	var ratio := clampf(hp / max_hp_now(), 0, 1)
@@ -270,16 +278,14 @@ func _refresh_hpbar() -> void:
 
 # ---------- 属性 ----------
 func max_hp_now() -> float:
-	var m := max_hp + (level - 1) * 46.0 + (220.0 if has_item("ring") else 0.0)
-	m *= maxf(0.12, 1.0 - candy * Config.CARRY_HP_PENALTY)
-	return m
+	return max_hp + (level - 1) * 46.0 + (220.0 if has_item("ring") else 0.0) + 140.0 * up("hp")
 
 
 func dmg_now() -> float:
 	var d := dmg_base + (level - 1) * 5.0
 	if has_item("blade"):
 		d += 20.0
-	return d
+	return d * (1.0 + 0.15 * up("dmg"))
 
 
 func spd() -> float:
@@ -290,11 +296,32 @@ func spd() -> float:
 		s *= 1.0 + buff.haste_spd
 	if has_item("boots"):
 		s *= 1.14
+	s *= 1.0 + 0.07 * up("spd")
 	return s
 
 
 func has_item(id: String) -> bool:
 	return id in items
+
+
+# ---------- 糖果升级（暗潮商店档位） ----------
+var upg := {}
+
+
+func up(id: String) -> int:
+	return upg.get(id, 0)
+
+
+func atk_cd() -> float:
+	return Config.ATK_CD / (1.0 + 0.12 * up("aspd"))
+
+
+func atk_range_now() -> float:
+	return atk_range + 28.0 * up("rng")
+
+
+func skill_mul() -> float:
+	return 1.0 + 0.2 * up("skill")
 
 
 func is_targetable(by_team: int) -> bool:
@@ -349,7 +376,7 @@ func do_slow(v: float, t: float) -> void:
 
 
 func gain_xp(v: float) -> void:
-	var cap: int = Config.LEVEL_CAP[Game.round_i - 1]
+	var cap: int = Config.LEVEL_MAX
 	if level >= cap:
 		return
 	xp += v
