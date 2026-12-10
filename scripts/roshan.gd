@@ -1,6 +1,6 @@
 class_name Roshan
 extends Unit
-# 肉山（移植自 entities.js Roshan）
+# 波次 BOSS「糖果海妖」（复用肉山框架）
 
 var demand := 0
 var feed := 0
@@ -9,6 +9,8 @@ var enraged := false
 var state := "walk"
 var state_t := 0.0
 var aura_t := 0.0
+var slam_t := 6.0        # 砸地倒计时
+var summon_t := 12.0     # 召唤倒计时
 var last_victim = null
 var last_team := -1
 var rosh_dmg := 0.0

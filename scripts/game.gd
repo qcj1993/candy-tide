@@ -416,6 +416,22 @@ func _roshan_ai(r, dt: float) -> void:
 			return
 	var t = r.target
 	var d := U.dist(r, t)
+	# 砸地：周期对周围所有英雄造成范围伤害+眩晕
+	r.slam_t -= dt
+	if r.slam_t <= 0:
+		r.slam_t = 7.0
+		_shake(12)
+		fx_ring(r.position, 300, Color("#ff5b3b"))
+		fx_ring(r.position, 180, Color("#ffb05e"))
+		for h in heroes:
+			if not h.dead and U.dist(h, r) < 300 + h.radius:
+				h.take(60.0 + boss_wave * 10.0, r)
+				h.do_stun(0.8)
+	# 召唤：定期从小兵群补一波（增强压力，暗潮 BOSS 带小怪）
+	r.summon_t -= dt
+	if r.summon_t <= 0:
+		r.summon_t = 14.0
+		_summon_minions(r)
 	if d > r.atk_range + 20:
 		U.move_toward_pos(r, t.position, dt, r.spd())
 		U.resolve_walls(r)
@@ -430,6 +446,26 @@ func _roshan_ai(r, dt: float) -> void:
 		if r.state_t <= 0:
 			r.state_t = 1.4
 			_rosh_hit(r, t)
+
+
+func _summon_minions(r) -> void:
+	# 在 BOSS 身边召唤 2 个护卫小兵（走 BOSS 所在的中路）
+	var n := 2 + int(boss_wave / 10)
+	var w := boss_wave
+	var mul: float = (1.0 + w * 0.16) * diff
+	for i in range(n):
+		var c := Creep.new()
+		add_child(c)
+		c.setup({
+			"team": 1, "lane": 1, "wave": w, "name": "海妖护卫",
+			"pos": r.position + Vector2(U.randf_range(-70, 70), U.randf_range(-70, 70)),
+			"max_hp": 170.0 * mul, "dmg0": 18.0 * mul, "spd0": 150.0,
+			"range": 130.0, "candy_drop": 1,
+		})
+		c.wp = 1  # 从中路段切入
+		creeps.append(c)
+	fx_ring(r.position, 90, Color("#c58cff"))
+	log_msg("糖果海妖召唤了 %d 个护卫！" % n, Color("#c58cff"))
 
 
 func _rosh_hit(r, t) -> void:
